@@ -205,7 +205,9 @@ module AgentApropos
       ## Writing a rule
 
       - One concern per file; keep it short — tight rules get read, long ones get skimmed.
-      - State **what** the rule is, **why** it exists, and a verification criterion.
+      - State **what** the rule is, **why** it is better code, and a verification criterion.
+      - Teach a practice, not a tripwire for one past bug: would the rule still be worth
+        writing in a codebase where that bug had never happened? If not, write a test instead.
       - Add an optional `## Verify` heading; `agent-apropos review` harvests it as a checklist item.
 
       Claude Code delivers via PreToolUse `additionalContext`; run
