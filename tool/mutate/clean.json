@@ -19,6 +19,7 @@
     "src/agent_apropos/lint.cr",
     "src/agent_apropos/doctor.cr",
     "src/agent_apropos/check.cr",
-    "src/agent_apropos/review.cr"
+    "src/agent_apropos/review.cr",
+    "src/agent_apropos/init.cr"
   ]
 }
