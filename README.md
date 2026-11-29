@@ -136,16 +136,14 @@ the machine-readable form, or `agent-apropos help <command>`).
 
 ## Bootstrapping from an existing codebase
 
-Most repos aren't starting from zero: the conventions already exist, scattered
+Most repos aren't starting from zero. Their conventions already exist, scattered
 across a README, a wiki, ADRs, or people's heads. After `agent-apropos init`
 (which prints a pointer here), have your coding agent sort them into the three
 layers, using the prompt in
 [Managing conventions](./docs/managing-conventions.md#bootstrapping-from-an-existing-codebase).
 
-That guide also covers the rest of a convention's life: capturing new learnings,
-writing a good rule, graduating rules into linters and generators, reviewing the
-corpus, and documenting linter exceptions. Each workflow comes with a prompt to
-hand to your agent.
+That guide covers the rest of a convention's life too, with a prompt for each
+workflow.
 
 ## How it works
 

@@ -21,13 +21,12 @@ someone guessed might matter.
 
 **Watch out:** Not every correction generalizes. Strip the incident away and
 ask: would this rule still be worth writing in a codebase where the mistake had
-never happened? If not, it is a tripwire, not a convention: apply the fix, add a
+never happened? If not, it is a tripwire, not a convention. Apply the fix, add a
 test or lint rule if the mistake could recur, and capture no prose. If it does
 generalize, write the Why as the reason the practice is better code, not as the
-story of the mistake, and extend an existing doc rather than adding a
-near-duplicate. If a linter or formatter could catch it mechanically, route it
-to tooling instead of prose: conventions move one way, from docs into tooling.
-Land the convention or tool in the same change as the fix. Full workflow:
+story of the mistake. If a linter or formatter could catch it mechanically,
+route it to tooling instead of prose. Conventions move one way, from docs into
+tooling. Full workflow:
 [`docs/managing-conventions.md`](../../managing-conventions.md#capturing-a-learning).
 
 ## Verify

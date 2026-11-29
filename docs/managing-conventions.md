@@ -1,12 +1,13 @@
 # Managing conventions
 
-agent-apropos delivers conventions. This guide is about keeping them worth
-delivering: getting them out of an existing codebase, capturing new ones as they
-surface, writing them well, moving them into tooling once they are understood, and
-pruning the ones that no longer pay for their context.
+agent-apropos delivers conventions. This guide covers keeping them worth
+delivering. It shows how to pull them out of an existing codebase, capture new
+ones, write them well, move them into tooling once they are understood, and
+prune the ones that no longer pay for their context.
 
-Each workflow below opens with the principles behind it and ends with a prompt
-you can hand to your coding agent. The layer model and frontmatter they rely on
+Each workflow opens with the principles behind it, and most end with a prompt
+to hand to your coding agent. Prompts repeat what they need, so each works
+pasted on its own. The layer model and frontmatter they rely on
 are defined in [`docs/conventions/README.md`](conventions/README.md).
 
 ## Principles
@@ -19,14 +20,14 @@ are defined in [`docs/conventions/README.md`](conventions/README.md).
   written here. Catching one specific past failure is a test's job, or a
   linter's. The deciding question: *would this rule still be worth writing in a
   codebase where the bug had never happened?*
-- **Prose is an incubator.** A rule that is well understood graduates into a
-  linter or generator and its prose is deleted. Movement is one way, from docs
+- **Prose comes first, tooling second.** Once a rule is well understood, move it
+  into a linter or generator and delete its prose. Rules move one way, from docs
   into tooling.
-- **A rule earns its trigger by applying where it fires.** A rule injected into
-  edits it has no bearing on trains agents to skim everything that is injected.
-- **Prose about code drifts, and the code wins.** Verify every checkable claim
-  before committing it. When a claim and the code disagree, correct or delete the
-  claim in the same change, never as a follow-up.
+- **A rule should apply wherever it fires.** A rule injected into edits it has
+  no bearing on trains agents to skim everything that is injected.
+- **Prose about code goes stale, and the code is right.** Verify every
+  checkable claim before committing it. When a claim and the code disagree,
+  correct or delete the claim in the same change, never as a follow-up.
 - **Nothing is silently dropped.** Moving, merging and deleting guidance leaves
   a record of where each piece went and why.
 
@@ -39,9 +40,10 @@ nothing is lost, and nothing is kept just because it was there.
 
 - **Keep a migration record.** A reference-only doc (no frontmatter) in
   `docs/conventions/` listing every source, where its content went, and every
-  deletion with its reason: moved to tooling (name the checker), merged as a
-  duplicate, dropped as stale or contradicting a sibling rule, or kept as
-  reference. Reviewers can then check the migration instead of trusting it.
+  deletion with its reason. A reason is one of moved to tooling (name the
+  checker), merged as a duplicate, dropped as stale or contradicting a sibling
+  rule, or kept as reference. Reviewers can then check the migration instead
+  of trusting it.
 - **Leave a stub where each old guide was** pointing at its new home. Delete the
   stubs only once every rule they carried is confirmed to exist as a convention.
 - **Don't migrate description.** Component overviews, folder tours and config
@@ -56,25 +58,23 @@ After `agent-apropos init`, hand your agent a prompt along these lines:
 
 ```
 Read docs/conventions/README.md to learn agent-apropos's three-layer convention
-model (root file, scoped rules, intent skills), then the "Classifying an
-instruction" section of
-https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/conventions/README.md#classifying-an-instruction
-and the "Writing a rule" section of
-https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/managing-conventions.md
-Then survey this repo's existing documentation (README, wiki
-exports, ADRs, code comments, linter config) plus any patterns you can infer from
-the code itself.
+model (root file, scoped rules, intent skills), and the "Writing a rule" section
+of https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/managing-conventions.md
+Then survey this repo's existing documentation (README, wiki exports, ADRs, code
+comments, linter config) plus any patterns you can infer from the code itself.
 
 For each distinct convention you find:
-- Classify it into exactly one layer, in that order. If a linter or formatter
-  can enforce it, say which rule, and write no prose for it.
+- Classify it by asking, in order, and stop at the first yes: can a linter or
+  formatter enforce it (name the rule, write no prose)? Does it apply to every
+  task (AGENTS.md)? Is it decided by file location (Layer 2, paths:)? By a code
+  construct (Layer 2, contents:)? Only by task intent (Layer 3 skill)? If none,
+  or it is stale, drop it.
 - Only keep a practice: something worth writing even in a codebase where the
   incident behind it never happened. Leave out one-off tripwires and
   descriptions of how the code is laid out.
 - Draft it as a new file under docs/conventions/ (or docs/conventions/workflows/
   for Layer 3 skills) with the right YAML frontmatter, stating what the rule is,
-  why it is better code, and a verification criterion. Only add to AGENTS.md if
-  the convention is truly universal.
+  why it is better code, and a verification criterion.
 
 Don't invent conventions that aren't actually followed here. Record every
 source in docs/conventions/MIGRATION.md: where each piece went, and the reason
@@ -88,10 +88,10 @@ created or changed so I can review it, then run
 
 Guidance that lives only in a conversation or a PR thread is invisible to the
 next session, so the same correction recurs. A correction is also the best
-source of a new convention you will get: a mistake that really happened, not a
-rule someone guessed might matter. Learnings arrive from review comments, a user
-saying "do it differently", a debugging discovery, a repeated mistake, or "we
-should always X".
+source of a new convention you will get. It records a mistake that really
+happened, not a rule someone guessed might matter. Learnings arrive from review
+comments, a user saying "do it differently", a debugging discovery, a repeated
+mistake, or "we should always X".
 
 - **Decide whether it belongs at all.** Strip the incident away. If a practice
   remains, capture it and write its Why as the reason the practice is better
@@ -102,16 +102,14 @@ should always X".
   [Classifying an instruction](conventions/README.md#classifying-an-instruction)).
   If a checker exists but is off, see
   [Graduating](#graduating-conventions-into-tooling) rather than writing prose
-  around it.
+  around it. Add a `contents` regex to a `paths` rule so it fires only on edits
+  that touch the construct.
 - **Extend before you add.** If a doc already covers the concern, extend it.
   Never create a near-duplicate.
-- **Aim the trigger at the cases the rule is about.** A `paths`-only rule fires
-  on every edit in that directory. Adding a `contents` regex narrows it to edits
-  that touch the construct.
 - **Fix and improve in the same change.** Before making a corrective fix (a bug,
   a review comment, a failed test), ask whether it reveals a rule to document
   or a tool to build that would prevent the whole class of problem. If so, ship
-  that with the fix, not as a follow-up that never comes.
+  that with the fix, not as a follow-up.
 
 A Layer 3 skill so the agent does this unprompted, e.g.
 `docs/conventions/workflows/capturing-a-learning.md`:
@@ -141,16 +139,9 @@ Land the convention or tool in the same change as the fix. Run
 When a user asks for something a documented convention forbids, neither
 silently comply nor silently refuse. Either way the convention and actual
 practice drift apart without anyone deciding they should. Treat the request as a
-review of that convention:
-
-1. Name the convention and the failure it prevents.
-2. Confirm the user still wants to diverge.
-3. Settle what the divergence means: the convention needs refining, it needs a
-   stated exception, or it stands.
-4. Record that outcome in the same session (see
-   [Capturing a learning](#capturing-a-learning)).
-
-This rule applies to every task, so it belongs in the root file:
+review of that convention, and record the outcome as in
+[Capturing a learning](#capturing-a-learning). This applies to every task, so it
+belongs in the root file:
 
 ```
 - Treat a request that contradicts a convention as a review of it. Say which
@@ -160,16 +151,14 @@ This rule applies to every task, so it belongs in the root file:
   session ends.
 ```
 
-The same applies to generated scaffolds. When a generator's output looks wrong
-for the file at hand, say so and take its documented exception or change the
-generator. Quietly reshaping the output drops the convention the scaffold
-encodes.
+Treat generator output that looks wrong the same way. Say so, then take the
+generator's documented exception or change the generator.
 
 ## Writing a rule
 
 The hook injects the whole file at edit time, so every line spends the agent's
-attention. When the rules matching one edit add up to more than 10,000
-characters, each is cut to its first paragraph, so lead with the rule itself.
+attention. When the rules matching one edit together exceed agent-apropos's
+injection cap, each is cut to its first paragraph, so lead with the rule itself.
 One concern per file, as short as that concern allows.
 
 ```markdown
@@ -194,13 +183,12 @@ consistent, the structure it preserves, what a reader can then rely on.>
 next line starting with `#`, into its own checklist item. Keep one check per
 line, keep that section last, and keep anything that isn't a check out of it.
 
-- **Write the Why as a practice, not an incident.** A template that asks for
-  "the failure it prevents" produces tripwires. Mentioning a failure is fine
-  where it sharpens the reason, but a rule whose Why needs the incident to make
-  sense does not belong here.
-- **State a practice another codebase could adopt.** A tour of particular
-  classes documents the code rather than guiding it, and goes stale as soon as
-  the code moves. Cite a local example to illustrate, never as the rule.
+- **Mention a failure only where it sharpens the Why.** A rule whose Why needs
+  the incident to make sense is a tripwire.
+- **Guide, don't describe.** State a practice another codebase could adopt. A
+  tour of classes, or a copy of constants, field lists or route tables, goes
+  stale as soon as the code moves. Name the file that holds them instead. Cite
+  a local example to illustrate, never as the rule.
 - **Show the shape in code.** For a rule about code shape, include a minimal
   labelled anti-pattern block (`❌ Avoid`), plus a `✅ Prefer` block when the fix is
   not just deleting the bad. Purely procedural rules can skip examples.
@@ -211,11 +199,6 @@ line, keep that section last, and keep anything that isn't a check out of it.
 - **Name the counter-examples.** Before writing "don't do X", search the
   codebase for X. If a valid use exists, state the exception ("except in Y, where
   X is intentional because Z") instead of a blanket rule.
-- **Verify every checkable claim** (a value, a name, a behaviour) against the
-  code or the pinned library source before committing.
-- **Keep orientation docs directional.** A doc that orients readers says where
-  answers live, what is deliberately absent, and why. It does not copy constants,
-  field lists or route tables the code already holds. Name the file instead.
 - **Don't number headings or items used as identifiers.** Inserting one forces
   renumbering everything after it and its cross-references. Keep numbers for
   procedures whose order is the meaning.
@@ -226,9 +209,9 @@ a convention.
 
 ## Graduating conventions into tooling
 
-Prose is a convention's *starting* form. Once a rule is well understood, it
-should graduate into something that enforces itself: a linter rule (existing or
-custom), or, for rules about producing new files, a generator. The bar for
+Prose is a convention's *starting* form. Once a rule is well understood, move
+it into something that enforces it. That is a linter rule (existing or custom),
+or a generator for rules about producing new files. The bar for
 "could a tool enforce this" has to be strict, or anything can be argued into a
 custom lint rule:
 
@@ -241,12 +224,12 @@ custom lint rule:
 
 Then act on where the checker stands:
 
-- **Already enforced** (the rule exists and is on): the doc is redundant. Delete
-  it and repair inbound links.
+- **Already enforced** (the rule exists and is on). The doc is redundant, so
+  delete it and repair inbound links.
 - **Available but off:** if the tree already passes it, or a small fix makes it
   pass, turn it on in this change and delete the doc.
 - **Not yet enforced** (turning it on needs real work, or the checker has to be
-  written): open an issue or spec for the checker, one per convention, whose
+  written). Open an issue or spec for the checker, one per convention, whose
   scope includes deleting the doc. Mark the doc just above its `## Verify`
   heading (and above any `_Reviewed:` line), and **keep it firing** until the
   checker ships. Deleting it early leaves a window where nothing guards the
@@ -309,14 +292,13 @@ verdict and one action.
 
 0. **Is it true?** Where a rule asserts how a language, library or external API
    behaves, check the claim against the pinned version's documentation or source.
-   That the codebase already follows the rule proves nothing, since the rule is
-   why it does; nor does the claim describing a checkable shape. A false
-   rule is deleted, along with anything else resting on the same claim. It is
-   never retuned or handed to a checker, since both would enforce the error more
+   That the code already follows the rule proves nothing, because the rule is
+   why it does. Delete a false rule, and anything resting on the same claim. Never
+   retune it or hand it to a checker; that only enforces the error more
    precisely.
 1. **Could a tool enforce it?** Apply the bar in
-   [Graduating](#graduating-conventions-into-tooling): delete if already
-   enforced, mark superseded if not yet.
+   [Graduating](#graduating-conventions-into-tooling). Delete the rule if a tool
+   already enforces it, and mark it superseded if not yet.
 2. **Practice or tripwire?** Judge what the rule asks for, not how its Why is
    worded. A failure-framed Why is not evidence of a tripwire. Delete a rule
    whose only justification is that something broke once.
@@ -327,26 +309,22 @@ verdict and one action.
    write. Count each `(commit, file)` pair the rule matched as one firing. For
    each, judge whether the rule would have changed the edit or confirmed it
    was right. Then apply the bar for its kind:
-   - A **steering** rule ("prefer Y over X") needs evidence both ways: at least
-     one sampled change where it applied and one where it did not. Never
+   - A **steering** rule ("prefer Y over X") needs evidence both ways, with at
+     least one sampled change where it applied and one where it did not. Never
      applying makes it a dead letter. Always applying makes it an absolute
      prohibition, or a trigger too broad to discriminate.
    - A **positive practice** ("when in this territory, do it this way") should
      apply to at least half the sampled changes.
 
-   A rule that misses its bar gets its `paths`/`contents` tightened and is
-   re-sampled. It is deleted if it cannot be aimed, or if nothing applied even
-   after widening the window (unless the trigger visibly names something that
-   was renamed or moved: re-aim it).
+   If the rule misses its bar, tighten `paths`/`contents` and re-sample. If it
+   can't be aimed, or nothing applies even over a wider window, delete it. If
+   the trigger names something that was renamed or moved, re-aim it.
 
 Housekeeping that keeps reviews going:
 
-- **Record the review date in the body** (`_Reviewed: 2026-01-31_`), on the
-  line directly above `## Verify` (`review` would harvest it as a check if it
-  sat below), not in frontmatter, where `agent-apropos lint` warns on unknown
-  keys. Review oldest-first, with never-reviewed docs first and ties broken by
-  last commit date. Write the line even on a "keep" verdict, or
-  the same docs resurface every run.
+- **Write `_Reviewed: <date>_` directly above `## Verify`, even on a keep
+  verdict**, or the same docs resurface every run. Below `## Verify`, `review`
+  would list it as a check; in frontmatter, `lint` warns on the unknown key.
 - **Never defer for thin evidence.** Widen the sample window, then decide, and
   record the sample size so a reviewer can weigh it.
 - **Let the pull request be the gate.** Deletions need no sign-off before they
@@ -360,31 +338,34 @@ Housekeeping that keeps reviews going:
 Review the 10 least-recently-reviewed Layer 2 rules in docs/conventions/
 (docs declaring paths: and/or contents: without skill: true). Order by the
 trailing `_Reviewed: <date>_` line, never-reviewed first, ties broken by the
-file's last commit date. The gates are described in the "Reviewing the
-corpus" and "Graduating conventions into tooling" sections of
-https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/managing-conventions.md
+file's last commit date.
+
+Before judging, run `agent-apropos review <sha>~1..<sha> --format json` once
+for each recent commit (go back far enough that every rule has a usable sample)
+and keep the results: each lists every rule matched per changed file, matching
+added lines the way the edit-time hooks do.
 
 For each rule, run gates 0-3 in order and stop at the first that fires:
 0. Check every claim about external behaviour against the pinned dependency's
-   docs or source; quote what you relied on. False -> delete.
+   docs or source, and quote what you relied on. If it is false, delete it.
 1. Name a host tool and a detection that decides it from one file, or it is not
-   automatable. Already enforced -> delete. Not yet -> superseded marker + an
-   issue for the checker.
-2. Strip the incident: no practice left -> delete.
-3. Sample recent commits touching the rule's paths (any commits, for a
-   content-only rule) with `agent-apropos review <sha>~1..<sha> --format json`;
-   each (commit, file) pair it lists the rule against is one firing. Classify
-   the rule as steering (needs >=1 applied and >=1 not applied) or positive
-   practice (>=50% applied). Miss -> tighten
-   paths/contents and re-sample; cannot be aimed or nothing applied -> delete.
+   automatable. If a tool already enforces it, delete it. If not yet, add a
+   superseded marker and open an issue for the checker.
+2. Strip the incident away. If no practice is left, delete it.
+3. From the saved results, each (commit, file) pair listing the rule is one
+   firing; judge whether the rule would have changed or confirmed that edit.
+   Classify the rule as steering (at least one applied and one not applied) or
+   positive practice (applied in at least half). If it misses, tighten
+   paths/contents and re-sample. If it can't be aimed or nothing applied,
+   delete it.
 
 Return one verdict per rule (false-premise | automatable | tripwire |
 overmatching | keep) with the evidence: samples, counts, the named host. Then
 apply each action, repair inbound links to deleted docs, update every reviewed
 doc's `_Reviewed:` line (just above `## Verify`) to today, and run
 `agent-apropos generate && agent-apropos lint`. Work on a branch, stage only
-the files this review touched, and put every verdict's evidence in the commit message. If nothing
-changed, report that instead of committing.
+the files this review touched, and put every verdict's evidence in the commit
+message. If nothing changed, report that instead of committing.
 ```
 
 ## Documenting linter exceptions
@@ -402,16 +383,12 @@ take on. Make that debt visible and keep the record honest:
   smells directory lists only live debt.
 - **Enforce the mapping both ways.** A gate over added lines rejects a new
   suppression without a valid reference. A whole-tree gate fails a smell doc that
-  no live suppression cites. Suppressions older than the practice can all
-  cite one shared doc saying so, but a new suppression needs its own.
+  no live suppression cites.
 - **Push back on new smells in review.** Treat a new suppression as unwarranted
   until shown otherwise. Look for a sibling in the same file or component that
   handles the same situation without one, and propose at least one concrete
   resolution the doc never tried. An argument that the checker is wrong, or that
   the fix is inconvenient, does not settle it.
-- **Know the gate's blind spots.** A suppression shape the gate cannot recognize
-  makes its smell doc look permanently stale. Route the suppression through a
-  shape the gate tracks, or document that checker as an explicit exception.
 
 A Layer 3 skill to deliver it, e.g.
 `docs/conventions/workflows/documenting-linter-exceptions.md`:
