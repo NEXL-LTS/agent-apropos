@@ -61,6 +61,21 @@ describe AgentApropos::Init do
       stdout.should contain("created  docs/conventions/README.md")
     end
 
+    it "ends with the bootstrapping next step, so a new user knows the scaffold is a starting point and not the finished docs" do
+      fs = InMemoryFS.new
+      _, stdout, _ = run_init(fs)
+      stdout.lines.last.should eq(
+        "next     have your agent bootstrap docs/conventions/ from your existing docs — " \
+        "see https://github.com/NEXL-LTS/agent-apropos#bootstrapping-from-an-existing-codebase")
+    end
+
+    it "seeds no example rules and no CLAUDE.md link unless asked, since both are placeholders a repo must opt into" do
+      fs = InMemoryFS.new
+      run_init(fs)
+      fs.files.keys.select(&.includes?("example")).should be_empty
+      fs.symlinks.should be_empty
+    end
+
     it "points at the bootstrapping prompt with a full URL, not a relative path" do
       fs = InMemoryFS.new
       _, stdout, _ = run_init(fs)
@@ -325,6 +340,31 @@ describe AgentApropos::Init do
       fs = InMemoryFS.new({GITIGNORE => "/bin\n/lib"})
       run_init(fs)
       fs.files[GITIGNORE].should eq("/bin\n/lib\n.cache/agent-apropos/\n")
+    end
+
+    it "appends to an empty file without a leading blank line, since there is nothing to separate from" do
+      fs = InMemoryFS.new({GITIGNORE => ""})
+      run_init(fs)
+      fs.files[GITIGNORE].should eq(".cache/agent-apropos/\n")
+    end
+
+    it "appends without an extra blank line when the file already ends in a newline" do
+      fs = InMemoryFS.new({GITIGNORE => "/bin\n"})
+      run_init(fs)
+      fs.files[GITIGNORE].should eq("/bin\n.cache/agent-apropos/\n")
+    end
+
+    it "treats only the exact entry as present — a comment or other pattern does not ignore the cache" do
+      fs = InMemoryFS.new({GITIGNORE => "# build output\n*.log\n"})
+      run_init(fs)
+      fs.files[GITIGNORE].should eq("# build output\n*.log\n.cache/agent-apropos/\n")
+    end
+
+    it "recognises the entry despite surrounding whitespace, so it is not appended twice" do
+      existing = "/bin\n  .cache/agent-apropos/  \n"
+      fs = InMemoryFS.new({GITIGNORE => existing})
+      run_init(fs)
+      fs.files[GITIGNORE].should eq(existing)
     end
 
     it "leaves the file unchanged when the entry is already present" do
