@@ -56,14 +56,18 @@ After `agent-apropos init`, hand your agent a prompt along these lines:
 
 ```
 Read docs/conventions/README.md to learn agent-apropos's three-layer convention
-model (root file, scoped rules, intent skills), then docs/managing-conventions.md
-("Writing a rule"). Then survey this repo's existing documentation (README, wiki
+model (root file, scoped rules, intent skills), then the "Classifying an
+instruction" section of
+https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/conventions/README.md#classifying-an-instruction
+and the "Writing a rule" section of
+https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/managing-conventions.md
+Then survey this repo's existing documentation (README, wiki
 exports, ADRs, code comments, linter config) plus any patterns you can infer from
 the code itself.
 
 For each distinct convention you find:
-- Classify it into exactly one layer (see "Classifying an instruction"). If a
-  linter or formatter can enforce it, say which rule, and write no prose for it.
+- Classify it into exactly one layer, in that order. If a linter or formatter
+  can enforce it, say which rule, and write no prose for it.
 - Only keep a practice: something worth writing even in a codebase where the
   incident behind it never happened. Leave out one-off tripwires and
   descriptions of how the code is laid out.
@@ -83,9 +87,9 @@ created or changed so I can review it, then run
 ## Capturing a learning
 
 Guidance that lives only in a conversation or a PR thread is invisible to the
-next session, so the same correction recurs. A correction is also the
-best source of a new convention you will get: a mistake that really happened, not a rule
-someone guessed might matter. Learnings arrive from review comments, a user
+next session, so the same correction recurs. A correction is also the best
+source of a new convention you will get: a mistake that really happened, not a
+rule someone guessed might matter. Learnings arrive from review comments, a user
 saying "do it differently", a debugging discovery, a repeated mistake, or "we
 should always X".
 
@@ -93,18 +97,21 @@ should always X".
   remains, capture it and write its Why as the reason the practice is better
   code, not as the story of what broke. If nothing transferable remains, write a
   test or a lint rule instead, and capture nothing.
-- **Classify it** in the order the conventions README gives (tooling, universal,
-  path, content, intent, or not at all). A checker that exists but is disabled
-  should be enabled, not documented around.
+- **Classify it** in this order: tooling, universal, path, content, intent, or
+  not at all (see
+  [Classifying an instruction](conventions/README.md#classifying-an-instruction)).
+  If a checker exists but is off, see
+  [Graduating](#graduating-conventions-into-tooling) rather than writing prose
+  around it.
 - **Extend before you add.** If a doc already covers the concern, extend it.
   Never create a near-duplicate.
 - **Aim the trigger at the cases the rule is about.** A `paths`-only rule fires
   on every edit in that directory. Adding a `contents` regex narrows it to edits
   that touch the construct.
 - **Fix and improve in the same change.** Before making a corrective fix (a bug,
-  a review comment, a failed test), ask whether it reveals a rule to document or a
-  tool to build that would prevent the whole class of problem. If so, ship that with the fix, not
-  as a follow-up that never comes.
+  a review comment, a failed test), ask whether it reveals a rule to document
+  or a tool to build that would prevent the whole class of problem. If so, ship
+  that with the fix, not as a follow-up that never comes.
 
 A Layer 3 skill so the agent does this unprompted, e.g.
 `docs/conventions/workflows/capturing-a-learning.md`:
@@ -112,19 +119,19 @@ A Layer 3 skill so the agent does this unprompted, e.g.
 ```
 ---
 skill: true
-description: "Use when corrective feedback arrives (a review comment, the user
-  saying to do something differently, a debugging discovery, a repeated mistake,
-  'remember this') to decide whether it generalizes into a convention or a tool."
+description: "Use when you are corrected or learn something mid-task (review
+  feedback, a user asking for a different approach, a bug you tracked down) to
+  decide whether it should become a convention, a test, or a lint rule."
 ---
 
 Before applying the fix, ask: would this rule still be worth writing in a
 codebase where this mistake had never happened?
 - No: apply the fix only. If the mistake could recur, add a test or lint rule.
-- Yes: classify it per docs/conventions/README.md ("Classifying an
-  instruction"), extend an existing doc if one covers it, otherwise add one.
-  Write the Why as the reason the practice is better code. Aim paths/contents
-  at the edits the rule bears on. If a linter could enforce it, configure the
-  linter instead and write no prose.
+- Yes: if a linter could enforce it, configure the linter and write no prose.
+  Otherwise pick the narrowest trigger that fits (a path, a code construct, a
+  task intent; the root file only if it applies to every task), extend an
+  existing doc if one covers it, or add one. Write the Why as the reason the
+  practice is better code, and aim paths/contents at the edits it bears on.
 Land the convention or tool in the same change as the fix. Run
 `agent-apropos generate && agent-apropos lint` before committing.
 ```
@@ -146,11 +153,11 @@ review of that convention:
 This rule applies to every task, so it belongs in the root file:
 
 ```
-- A request that breaks a convention is a convention review. When asked for
-  something a documented convention forbids, name the convention and the
-  failure it prevents, confirm the user still wants to diverge, then settle
-  whether the convention needs refining, a stated exception, or should stand,
-  and record that outcome in the same session.
+- Treat a request that contradicts a convention as a review of it. Say which
+  convention it breaks and what that convention protects, check the user still
+  wants to go ahead, then decide together whether the rule should change, gain
+  an explicit exception, or stay, and write that decision down before the
+  session ends.
 ```
 
 The same applies to generated scaffolds. When a generator's output looks wrong
@@ -161,7 +168,9 @@ encodes.
 ## Writing a rule
 
 The hook injects the whole file at edit time, so every line spends the agent's
-attention. One concern per file, as short as that concern allows.
+attention. When the rules matching one edit add up to more than 10,000
+characters, each is cut to its first paragraph, so lead with the rule itself.
+One concern per file, as short as that concern allows.
 
 ```markdown
 ---
@@ -181,9 +190,9 @@ consistent, the structure it preserves, what a reader can then rely on.>
 - <a concrete check that the rule was followed.>
 ```
 
-`agent-apropos review` turns everything under `## Verify`, up to the next
-heading, into a review checklist item, so keep that section last and keep
-anything that isn't a check out of it.
+`agent-apropos review` turns each non-empty line under `## Verify`, up to the
+next line starting with `#`, into its own checklist item. Keep one check per
+line, keep that section last, and keep anything that isn't a check out of it.
 
 - **Write the Why as a practice, not an incident.** A template that asks for
   "the failure it prevents" produces tripwires. Mentioning a failure is fine
@@ -234,11 +243,14 @@ Then act on where the checker stands:
 
 - **Already enforced** (the rule exists and is on): the doc is redundant. Delete
   it and repair inbound links.
-- **Not yet enforced** (the rule is disabled, or has to be written): open an
-  issue or spec for the checker, one per convention, whose scope includes
-  deleting the doc. Mark the doc above its `## Verify` heading, and **keep it
-  firing** until the checker ships.
-  Deleting it early leaves a window where nothing guards the practice:
+- **Available but off:** if the tree already passes it, or a small fix makes it
+  pass, turn it on in this change and delete the doc.
+- **Not yet enforced** (turning it on needs real work, or the checker has to be
+  written): open an issue or spec for the checker, one per convention, whose
+  scope includes deleting the doc. Mark the doc just above its `## Verify`
+  heading (and above any `_Reviewed:` line), and **keep it firing** until the
+  checker ships. Deleting it early leaves a window where nothing guards the
+  practice:
 
   ```markdown
   **Superseded by:** <link to the issue or spec>. A deterministic check replaces
@@ -248,9 +260,9 @@ Then act on where the checker stands:
 - **Partially enforced:** the checker takes what it can decide. The residual
   judgment stays as a narrower rule.
 
-A marker is a claim, so check it rather than trust it. If the checker has shipped, delete the doc. If
-the linked issue is gone or abandoned, clear the marker and review the rule
-again from the start.
+A marker is a claim, so check it rather than trust it. If the checker has
+shipped, delete the doc. If the linked issue is gone or abandoned, clear the
+marker and review the rule again from the start.
 
 Periodically point an agent at the existing rules and ask it to propose
 graduations:
@@ -265,15 +277,17 @@ both the host tool and what it would match on.
 
 1. Does an existing linter/formatter rule already enforce it, turned on? Name
    it. The doc is redundant: recommend deleting it.
-2. Is there an existing rule that is available but off, or could a new custom
-   lint rule enforce it? Name the host and sketch the detection. Recommend an
-   issue for the checker and a "Superseded by" marker on the doc, which keeps
-   firing until the checker ships.
-3. Is it really about scaffolding new files/boilerplate rather than
+2. Is there an existing rule that is available but off? Say whether the tree
+   already passes it. If so, recommend turning it on and deleting the doc.
+3. Otherwise, could a new or newly enabled lint rule enforce it? Name the host
+   and sketch the detection. Recommend an issue for the checker and a
+   "Superseded by" marker on the doc, which keeps firing until the checker
+   ships.
+4. Is it really about scaffolding new files/boilerplate rather than
    restricting existing code (e.g. "new operations must register in the
    dispatch table")? That's a generator candidate: describe what it would emit.
-4. Can a checker take part of it? Say which part, and what judgment remains.
-5. Otherwise, it genuinely requires judgment. Leave it as prose.
+5. Can a checker take part of it? Say which part, and what judgment remains.
+6. Otherwise, it genuinely requires judgment. Leave it as prose.
 
 For any doc already marked "Superseded by", check the link: if the checker has
 shipped, recommend deletion; if the link is dead, recommend clearing it.
@@ -295,8 +309,8 @@ verdict and one action.
 
 0. **Is it true?** Where a rule asserts how a language, library or external API
    behaves, check the claim against the pinned version's documentation or source.
-   Neither the codebase conforming (code written *from* the rule cannot confirm
-   it) nor the claim describing a checkable shape counts as evidence. A false
+   That the codebase already follows the rule proves nothing, since the rule is
+   why it does; nor does the claim describing a checkable shape. A false
    rule is deleted, along with anything else resting on the same claim. It is
    never retuned or handed to a checker, since both would enforce the error more
    precisely.
@@ -307,11 +321,12 @@ verdict and one action.
    worded. A failure-framed Why is not evidence of a tripwire. Delete a rule
    whose only justification is that something broke once.
 3. **Does it apply when it fires?** Injection happens on writes, so measure
-   against real changes, not files at rest. Sample recent `(commit, file)` pairs
-   in the rule's firing set, matched against each file's content *as committed*
-   (a file whose last edit removed the construct still had the rule fire on that
-   edit). For each, judge whether the rule would have changed the edit or
-   confirmed it was right. Then apply the bar for its kind:
+   against real changes, not files at rest. Sample recent commits with
+   `agent-apropos review <sha>~1..<sha> --format json`, which matches each
+   changed file's path and its added lines the way the edit-time hooks match a
+   write. Count each `(commit, file)` pair the rule matched as one firing. For
+   each, judge whether the rule would have changed the edit or confirmed it
+   was right. Then apply the bar for its kind:
    - A **steering** rule ("prefer Y over X") needs evidence both ways: at least
      one sampled change where it applied and one where it did not. Never
      applying makes it a dead letter. Always applying makes it an absolute
@@ -329,24 +344,25 @@ Housekeeping that keeps reviews going:
 - **Record the review date in the body** (`_Reviewed: 2026-01-31_`), on the
   line directly above `## Verify` (`review` would harvest it as a check if it
   sat below), not in frontmatter, where `agent-apropos lint` warns on unknown
-  keys. Review oldest-first, with never-reviewed docs first and
-  ties broken by last commit date. Write the line even on a "keep" verdict, or
+  keys. Review oldest-first, with never-reviewed docs first and ties broken by
+  last commit date. Write the line even on a "keep" verdict, or
   the same docs resurface every run.
 - **Never defer for thin evidence.** Widen the sample window, then decide, and
   record the sample size so a reviewer can weigh it.
-- **Deletions can land without asking first. The pull request is the gate.** So the commit
-  message carries every verdict's evidence and reasoning; once a file is gone,
-  nothing else does.
-- **Judge in parallel, apply serially.** If you fan out one sub-agent per rule,
-  keep them read-only and apply every edit yourself afterwards. Two deletions can
-  touch the same referring doc.
+- **Let the pull request be the gate.** Deletions need no sign-off before they
+  land on the branch, so the commit message carries every verdict's evidence and
+  reasoning; once a file is gone, nothing else does.
+- **Parallel reviewers stay read-only.** If you hand each rule to its own
+  sub-agent, have them return verdicts only and make every edit yourself,
+  one at a time, since separate deletions often touch the same linking doc.
 
 ```
 Review the 10 least-recently-reviewed Layer 2 rules in docs/conventions/
 (docs declaring paths: and/or contents: without skill: true). Order by the
 trailing `_Reviewed: <date>_` line, never-reviewed first, ties broken by the
-file's last commit date. Read docs/managing-conventions.md ("Reviewing the
-corpus" and "Graduating conventions into tooling") for the gates.
+file's last commit date. The gates are described in the "Reviewing the
+corpus" and "Graduating conventions into tooling" sections of
+https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/managing-conventions.md
 
 For each rule, run gates 0-3 in order and stop at the first that fires:
 0. Check every claim about external behaviour against the pinned dependency's
@@ -355,18 +371,19 @@ For each rule, run gates 0-3 in order and stop at the first that fires:
    automatable. Already enforced -> delete. Not yet -> superseded marker + an
    issue for the checker.
 2. Strip the incident: no practice left -> delete.
-3. Find the firing set with `agent-apropos match <files> --format json`, sample
-   recent (commit, file) pairs, and drop any pair whose committed content would
-   not have matched. Classify the rule as steering (needs >=1 applied and >=1
-   not applied) or positive practice (>=50% applied). Miss -> tighten
+3. Sample recent commits touching the rule's paths (any commits, for a
+   content-only rule) with `agent-apropos review <sha>~1..<sha> --format json`;
+   each (commit, file) pair it lists the rule against is one firing. Classify
+   the rule as steering (needs >=1 applied and >=1 not applied) or positive
+   practice (>=50% applied). Miss -> tighten
    paths/contents and re-sample; cannot be aimed or nothing applied -> delete.
 
 Return one verdict per rule (false-premise | automatable | tripwire |
 overmatching | keep) with the evidence: samples, counts, the named host. Then
 apply each action, repair inbound links to deleted docs, update every reviewed
-doc's `_Reviewed:` line (just above `## Verify`) to today, and run `agent-apropos generate &&
-agent-apropos lint`. Work on a branch, stage only the files this review
-touched, and put every verdict's evidence in the commit message. If nothing
+doc's `_Reviewed:` line (just above `## Verify`) to today, and run
+`agent-apropos generate && agent-apropos lint`. Work on a branch, stage only
+the files this review touched, and put every verdict's evidence in the commit message. If nothing
 changed, report that instead of committing.
 ```
 
@@ -376,7 +393,7 @@ Every linter can be silenced, and every suppression is debt the change chose to
 take on. Make that debt visible and keep the record honest:
 
 - **One smell doc per exception, in the same change.** Name it for the smell,
-  not the rule (`unavoidable-process-global.md`, not `no-globals.md`). It
+  not the rule (`shared-mutable-cache.md`, not `no-global-state.md`). It
   records the checker and rule, the location(s), the justification, and at least
   one resolution attempt and why it failed. The suppression references the doc
   inline (or, for a config entry, in an adjacent comment), with a one-line reason
@@ -385,8 +402,8 @@ take on. Make that debt visible and keep the record honest:
   smells directory lists only live debt.
 - **Enforce the mapping both ways.** A gate over added lines rejects a new
   suppression without a valid reference. A whole-tree gate fails a smell doc that
-  no live suppression cites. A shared "pre-existing" doc can grandfather
-  exceptions that predate the practice, but a new exception may not cite it.
+  no live suppression cites. Suppressions older than the practice can all
+  cite one shared doc saying so, but a new suppression needs its own.
 - **Push back on new smells in review.** Treat a new suppression as unwarranted
   until shown otherwise. Look for a sibling in the same file or component that
   handles the same situation without one, and propose at least one concrete
@@ -402,13 +419,13 @@ A Layer 3 skill to deliver it, e.g.
 ```
 ---
 skill: true
-description: "Use when adding or removing any linter/checker suppression, such as
-  an inline disable comment or a config-level exclusion, in any component."
+description: "Use when about to silence a linter or checker, or remove a
+  suppression, whether by a disable comment in code or an entry in its config."
 ---
 
 Before suppressing, try to resolve the finding: restructure, use a different
 API, extract, or narrow the suppression's scope. If it still can't be avoided,
-add in the same change a smell doc at <component>/doc/smells/<smell-name>.md
+add in the same change a smell doc at docs/smells/<smell-name>.md
 naming the checker and rule, the location(s), the justification, and each
 resolution attempt with why it failed. Reference the doc from the suppression
 with a one-line reason. When you remove a suppression, delete its smell doc in
