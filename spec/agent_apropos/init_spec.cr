@@ -135,6 +135,41 @@ describe AgentApropos::Init do
     end
   end
 
+  # The scaffold text is what init exists to write: it becomes the adopting
+  # repo's own README, root file and example rules, and its claims about
+  # frontmatter keys, trigger semantics and per-agent delivery are what a new
+  # user learns the tool from. Each file is pinned byte-for-byte against a
+  # captured `init --example` output, so any wording change is a reviewed
+  # change to the fixture rather than an unasserted edit to a heredoc.
+  describe "scaffold content (golden output)" do
+    {
+      "docs/conventions/README.md"                  => "conventions_README.md",
+      "AGENTS.md"                                   => "AGENTS.md",
+      ".claude/skills/.gitkeep"                     => "skills_gitkeep",
+      "docs/conventions/example-path-rule.md"       => "example-path-rule.md",
+      "docs/conventions/example-content-rule.md"    => "example-content-rule.md",
+      "docs/conventions/workflows/example-skill.md" => "example-skill.md",
+    }.each do |relative, fixture|
+      it "writes #{relative} exactly as reviewed, so its guidance cannot drift unnoticed" do
+        fs = InMemoryFS.new
+        run_init(fs, AgentApropos::Init::Options.new(example: true))
+        fs.files["#{REPO}/#{relative}"].should eq(File.read("spec/fixtures/generated/init/#{fixture}"))
+      end
+    end
+
+    it "keeps the workflows placeholder empty, since it only exists so git tracks the directory" do
+      fs = InMemoryFS.new
+      run_init(fs)
+      fs.files["#{REPO}/docs/conventions/workflows/.gitkeep"].should eq("")
+    end
+
+    it "writes a fresh .gitignore that explains the cache entry, so a reader knows why it must not be committed" do
+      fs = InMemoryFS.new
+      run_init(fs)
+      fs.files[GITIGNORE].should eq("# agent-apropos trigger index + session state (regenerated; not committed).\n.cache/agent-apropos/\n")
+    end
+  end
+
   describe "--example" do
     it "drops one L2, one L3, and one skill doc" do
       fs = InMemoryFS.new
