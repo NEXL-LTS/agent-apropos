@@ -135,8 +135,12 @@ a guess.
 
 - One concern per file. Keep it as short as possible — injected rules that are
   tight get read; long ones get skimmed.
-- State **what** the rule is, **why** it exists (the reason is how an agent
-  generalizes to edge cases), and a **verification criterion**.
+- State **what** the rule is, **why** it is better code, and a **verification
+  criterion**. The Why says what the practice keeps consistent, not the incident
+  behind it, and it is how an agent generalizes to edge cases. A rule that
+  wouldn't be worth writing where the bug never happened is a tripwire, so write
+  a test or lint rule instead. See
+  [`docs/managing-conventions.md`](../managing-conventions.md#writing-a-rule).
 - Add an optional `## Verify` heading; `agent-apropos review` harvests it as a review
   checklist item.
 

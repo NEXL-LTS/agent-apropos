@@ -24,6 +24,9 @@ module AgentApropos
 
     CACHE_IGNORE_ENTRY = ".cache/agent-apropos/"
 
+    FRESH_GITIGNORE = "# agent-apropos trigger index + session state (regenerated; not committed).\n" \
+                      "#{CACHE_IGNORE_ENTRY}\n"
+
     NEXT_STEPS_HINT = "next     have your agent bootstrap docs/conventions/ from your existing " \
                       "docs — see https://github.com/NEXL-LTS/agent-apropos#bootstrapping-from-an-existing-codebase"
 
@@ -58,11 +61,7 @@ module AgentApropos
     end
 
     private def with_hook_flag(repo_root : Path, fs : Filesystem, options : Options) : Options
-      return options unless options.allow_outside_repo
-      Options.new(
-        force: options.force, example: options.example,
-        claude_symlink: options.claude_symlink, dry_run: options.dry_run,
-        tools: options.tools, allow_outside_repo: Config.outside_repo?(repo_root, fs))
+      options.copy_with(allow_outside_repo: Config.outside_repo?(repo_root, fs))
     end
 
     private def scaffold(repo_root : Path, fs : Filesystem, options : Options, stdout : IO) : Nil
@@ -135,10 +134,7 @@ module AgentApropos
     end
 
     private def merged_gitignore(existing : String?) : String
-      if existing.nil?
-        return "# agent-apropos trigger index + session state (regenerated; not committed).\n" \
-               "#{CACHE_IGNORE_ENTRY}\n"
-      end
+      return FRESH_GITIGNORE if existing.nil?
       return existing if existing.each_line.any? { |line| line.strip == CACHE_IGNORE_ENTRY }
       separator = existing.empty? || existing.ends_with?('\n') ? "" : "\n"
       "#{existing}#{separator}#{CACHE_IGNORE_ENTRY}\n"
@@ -205,7 +201,9 @@ module AgentApropos
       ## Writing a rule
 
       - One concern per file; keep it short — tight rules get read, long ones get skimmed.
-      - State **what** the rule is, **why** it exists, and a verification criterion.
+      - State **what** the rule is, **why** it is better code, and a verification criterion.
+      - Teach a practice, not a tripwire for one past bug: would the rule still be worth
+        writing in a codebase where that bug had never happened? If not, write a test instead.
       - Add an optional `## Verify` heading; `agent-apropos review` harvests it as a checklist item.
 
       Claude Code delivers via PreToolUse `additionalContext`; run
