@@ -101,11 +101,14 @@ private def invoke(event : Symbol, input : String, fs : AgentApropos::Filesystem
   {code, stdout.to_s}
 end
 
+# The longest run of "x" that still lets a rule render in full beside the
+# session notice: one run of the hook with a single "x" measures what the
+# rule's heading and scope note add around the body.
 private def notice_room : Int32
   fs = InMemoryFS.new({A_PATH => "---\npaths: [\"src/**\"]\n---\nFirst paragraph.\n\nx\n"})
   _, stdout = invoke(:pre, pre_json("src/app.cr", session_id: nil), fs)
   one_x = JSON.parse(stdout)["hookSpecificOutput"]["additionalContext"].as_s.size
-  AgentApropos::Rendering::CHAR_CAP - AgentApropos::Hook::SESSION_NOTICE.size - "\n\n".size - one_x + 1
+  AgentApropos::Rendering::CHAR_CAP - AgentApropos::Hook::SESSION_NOTICE.size - AgentApropos::Hook::NOTICE_SEPARATOR.size - one_x + 1
 end
 
 private def shell_json(command : String, session_id : String? = "s", cwd : String? = REPO) : String

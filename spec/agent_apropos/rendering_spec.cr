@@ -7,6 +7,19 @@ private def oversized_body : String
   "intro paragraph\n\nfiller " + ("x" * AgentApropos::Rendering::CHAR_CAP)
 end
 
+# A document whose summary is its first paragraph of `size` characters, with a
+# long remainder so the full text never fits the budgets these specs pass.
+private def summarizable(path : String, size : Int32) : {String, String}
+  {path, ("p" * size) + "\n\n" + ("r" * 1_000)}
+end
+
+private def summary_block(path : String, size : Int32) : String
+  "Convention (#{path}): #{"p" * size}\n(Read the full rule in #{path}.)"
+end
+
+private SUMMARY_HEADER = "Several conventions matched but were summarized to fit the context budget; " \
+                         "read the cited files for the full text.\n\n"
+
 describe AgentApropos::Rendering do
   describe ".context" do
     it "is empty for no documents" do
@@ -89,11 +102,53 @@ describe AgentApropos::Rendering do
     end
 
     it "summarizes a body with no paragraph break to the whole body" do
-      body = "single line " + ("z" * AgentApropos::Rendering::CHAR_CAP)
+      rendered = AgentApropos::Rendering.context([{"a.md", "single line body"}, {"b.md", oversized_body}])
 
-      rendered = AgentApropos::Rendering.context([{"a.md", body}])
+      rendered.should contain("Convention (a.md): single line body\n")
+    end
 
-      rendered.should contain("Convention (a.md): #{body}")
+    it "keeps a summary of many documents within the character cap" do
+      docs = (1..15).map { |i| summarizable("docs/conventions/rule#{i}.md", 1_000) }
+
+      rendered = AgentApropos::Rendering.context(docs)
+
+      rendered.size.should be <= AgentApropos::Rendering::CHAR_CAP
+      rendered.should contain(summary_block("docs/conventions/rule1.md", 1_000))
+      rendered.should end_with("docs/conventions/rule15.md")
+    end
+
+    it "summarizes every document when the summaries land exactly on the budget" do
+      docs = [summarizable("a.md", 10), summarizable("b.md", 10)]
+      expected = SUMMARY_HEADER + summary_block("a.md", 10) + "\n\n---\n\n" + summary_block("b.md", 10)
+
+      AgentApropos::Rendering.context(docs, expected.size).should eq(expected)
+    end
+
+    it "lists only the paths of the documents whose summaries no longer fit" do
+      docs = [summarizable("a.md", 10), summarizable("b.md", 10), summarizable("c.md", 10)]
+      everything = (SUMMARY_HEADER + [summary_block("a.md", 10), summary_block("b.md", 10),
+                                      summary_block("c.md", 10)].join("\n\n---\n\n")).size
+
+      AgentApropos::Rendering.context(docs, everything - 1).should eq(
+        SUMMARY_HEADER + summary_block("a.md", 10) + "\n\n---\n\n" + summary_block("b.md", 10) +
+        "\n\n---\n\nMore conventions matched; read them in full: c.md"
+      )
+    end
+
+    # A list of paths is the smallest form left, so it is sent even past the
+    # budget rather than dropping a matched convention without a trace.
+    it "still lists every path when even the list of paths is over the budget" do
+      AgentApropos::Rendering.context([summarizable("a.md", 10)], 1).should eq(
+        SUMMARY_HEADER + "More conventions matched; read them in full: a.md"
+      )
+    end
+
+    it "lists every path when even one summary does not fit" do
+      docs = [summarizable("a.md", 5_000), summarizable("b.md", 10)]
+
+      AgentApropos::Rendering.context(docs, 200).should eq(
+        SUMMARY_HEADER + "More conventions matched; read them in full: a.md, b.md"
+      )
     end
   end
 end

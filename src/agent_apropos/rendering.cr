@@ -8,16 +8,26 @@ module AgentApropos
 
     def context(docs : Array({String, String}), budget : Int32 = CHAR_CAP) : String
       full = docs.map { |(path, body)| "Convention (#{path}):\n\n#{body}" }.join(SEPARATOR)
-      full.size <= budget ? full : summarized(docs)
+      full.size <= budget ? full : summarized(docs, budget)
     end
 
-    private def summarized(docs : Array({String, String})) : String
-      header = "Several conventions matched but were summarized to fit the context budget; " \
-               "read the cited files for the full text.\n\n"
+    SUMMARY_HEADER = "Several conventions matched but were summarized to fit the context budget; " \
+                     "read the cited files for the full text.\n\n"
+
+    private def summarized(docs : Array({String, String}), budget : Int32) : String
       blocks = docs.map do |(path, body)|
         "Convention (#{path}): #{first_paragraph(body)}\n(Read the full rule in #{path}.)"
       end
-      header + blocks.join(SEPARATOR)
+      paths = docs.map(&.first)
+      kept = (1..docs.size).reverse_each.find { |count| summary(blocks, paths, count).size <= budget } || 0
+      summary(blocks, paths, kept)
+    end
+
+    private def summary(blocks : Array(String), paths : Array(String), kept : Int32) : String
+      parts = blocks.first(kept)
+      rest = paths[kept..]
+      parts << "More conventions matched; read them in full: #{rest.join(", ")}" unless rest.empty?
+      SUMMARY_HEADER + parts.join(SEPARATOR)
     end
 
     private def first_paragraph(body : String) : String
