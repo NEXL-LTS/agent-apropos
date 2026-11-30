@@ -19,19 +19,24 @@ costing another review cycle. A correction is also the highest-signal source of
 a new convention: it is an empirically verified mistake, not a speculative rule
 someone guessed might matter.
 
-**Watch out:** Not every correction generalizes. A true one-off (rename this
-local variable, fix this typo) is not a convention — capturing it would just add
-noise that gets skimmed. Capture instructions that would plausibly recur: a
-missed edge case, a violated project assumption, a pattern corrected more than
-once. If the correction is something a linter or formatter could catch
-mechanically, route it to tooling instead of prose — conventions move
-one-directionally from docs into tooling, never the reverse.
+**Watch out:** Not every correction generalizes. Strip the incident away and
+ask: would this rule still be worth writing in a codebase where the mistake had
+never happened? If not, it is a tripwire, not a convention. Apply the fix, add a
+test or lint rule if the mistake could recur, and capture no prose. If it does
+generalize, write the Why as the reason the practice is better code, not as the
+story of the mistake. If a linter or formatter could catch it mechanically,
+route it to tooling instead of prose. Conventions move one way, from docs into
+tooling. Full workflow:
+[`docs/managing-conventions.md`](../../managing-conventions.md#capturing-a-learning).
 
 ## Verify
 
 - Feedback that reflects a generalizable rule has a corresponding convention
   doc (new or updated), correctly classified per the layer table.
-- One-off, non-generalizable feedback is applied to the immediate change only,
-  without spawning a new convention doc.
+- Feedback that only guards one past mistake (a tripwire) is applied to the
+  immediate change, backed by a test or lint rule where it could recur, without
+  spawning a convention doc.
+- A new or updated doc's Why states why the practice is better code, not the
+  incident that prompted it.
 - Feedback a linter/formatter could enforce is routed to tooling config, not
   captured as prose.
