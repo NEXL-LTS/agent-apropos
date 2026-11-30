@@ -108,7 +108,7 @@ private def notice_room : Int32
   fs = InMemoryFS.new({A_PATH => "---\npaths: [\"src/**\"]\n---\nFirst paragraph.\n\nx\n"})
   _, stdout = invoke(:pre, pre_json("src/app.cr", session_id: nil), fs)
   one_x = JSON.parse(stdout)["hookSpecificOutput"]["additionalContext"].as_s.size
-  AgentApropos::Rendering::CHAR_CAP - AgentApropos::Hook::SESSION_NOTICE.size - AgentApropos::Hook::NOTICE_SEPARATOR.size - one_x + 1
+  AgentApropos::Rendering::CHAR_CAP - AgentApropos::Hook::SESSION_NOTICE.size - "\n\n".size - one_x + 1
 end
 
 private def shell_json(command : String, session_id : String? = "s", cwd : String? = REPO) : String

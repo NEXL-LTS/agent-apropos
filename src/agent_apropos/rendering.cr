@@ -19,7 +19,10 @@ module AgentApropos
         "Convention (#{path}): #{first_paragraph(body)}\n(Read the full rule in #{path}.)"
       end
       paths = docs.map(&.first)
-      kept = (1..docs.size).reverse_each.find { |count| summary(blocks, paths, count).size <= budget } || 0
+      kept = docs.size
+      while kept > 0 && summary(blocks, paths, kept).size > budget
+        kept -= 1
+      end
       summary(blocks, paths, kept)
     end
 
