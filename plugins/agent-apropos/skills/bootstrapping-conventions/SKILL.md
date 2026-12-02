@@ -52,8 +52,9 @@ the checker), merged as a duplicate, dropped as stale or contradicting a sibling
 rule, or kept as reference.
 
 Replace each old guide with a stub pointing at its new home rather than
-deleting it. The stubs go only once every rule they carried is confirmed to
-exist as a convention.
+deleting it. A stub goes only once `MIGRATION.md` accounts for every rule it
+carried: confirmed to exist as a convention, or recorded as moved to tooling,
+merged, or dropped with its reason.
 
 Finish by listing every file you created or changed so the user can review it,
 then run `agent-apropos generate && agent-apropos lint` and fix anything

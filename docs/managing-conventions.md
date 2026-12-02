@@ -96,7 +96,9 @@ nothing is lost, and nothing is kept just because it was there.
   rule, or kept as reference. Reviewers can then check the migration instead
   of trusting it.
 - **Leave a stub where each old guide was** pointing at its new home. Delete the
-  stubs only once every rule they carried is confirmed to exist as a convention.
+  stubs only once the migration record accounts for every rule they carried:
+  confirmed to exist as a convention, or recorded as moved to tooling, merged,
+  or dropped with its reason.
 - **Don't migrate description.** Component overviews, folder tours and config
   tables are not rules. They stay with the code or in history.
 - **Be precise about partial handovers.** When a checker covers only part of a
