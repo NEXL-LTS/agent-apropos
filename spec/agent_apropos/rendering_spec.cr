@@ -150,5 +150,23 @@ describe AgentApropos::Rendering do
         SUMMARY_HEADER + "More conventions matched; read them in full: a.md, b.md"
       )
     end
+
+    # Each count of kept summaries, from none to all, is chosen at exactly its
+    # rendered size and not one character below it, so the size the selection
+    # measures cannot drift from the text it then renders.
+    it "keeps each number of summaries at exactly its rendered size" do
+      docs = [summarizable("a.md", 10), summarizable("bb.md", 20), summarizable("ccc.md", 30)]
+      blocks = [summary_block("a.md", 10), summary_block("bb.md", 20), summary_block("ccc.md", 30)]
+      paths = ["a.md", "bb.md", "ccc.md"]
+
+      (0..3).each do |kept|
+        parts = blocks.first(kept)
+        parts << "More conventions matched; read them in full: #{paths[kept..].join(", ")}" if kept < 3
+        expected = SUMMARY_HEADER + parts.join("\n\n---\n\n")
+
+        AgentApropos::Rendering.context(docs, expected.size).should eq(expected)
+        AgentApropos::Rendering.context(docs, expected.size - 1).should_not eq(expected) if kept > 0
+      end
+    end
   end
 end
