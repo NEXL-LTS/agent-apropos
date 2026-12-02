@@ -14,7 +14,10 @@ steps of it race:
 1. **Bump the version in the change's own PR, not in a release commit.** Three
    places must agree, and nothing checks that they do: `shard.yml`'s `version:`,
    `VERSION` in `src/agent_apropos/version.cr`, and the `ARG
-   AGENT_APROPOS_VERSION=vX.Y.Z` Dockerfile pin in `README.md`. A behavior change
+   AGENT_APROPOS_VERSION=vX.Y.Z` Dockerfile pin in `README.md`. The skills
+   plugin's `version` in `plugins/agent-apropos/.claude-plugin/plugin.json` and
+   `.codex-plugin/plugin.json` must match too; `spec/plugin_package_spec.cr`
+   fails until they equal `VERSION`. A behavior change
    users can observe earns a minor bump.
 2. **Merge, then sync and confirm green.** `git checkout main && git pull`, then
    wait for CI on the merge commit itself (`gh run watch <id> --exit-status`) —

@@ -138,11 +138,18 @@ the machine-readable form, or `agent-apropos help <command>`).
 
 Most repos aren't starting from zero. Their conventions already exist, scattered
 across a README, a wiki, ADRs, or people's heads. After `agent-apropos init`
-(which prints a pointer here), have your coding agent sort them into the three
-layers, using the prompt in
-[Managing conventions](./docs/managing-conventions.md#bootstrapping-from-an-existing-codebase).
+(which prints a pointer here), install the agent-apropos skills plugin and ask
+your coding agent to sort them into the three layers; its
+`bootstrapping-conventions` skill carries the procedure. In Claude Code:
 
-That guide covers the rest of a convention's life too, with a prompt for each
+```
+/plugin install agent-apropos --marketplace NEXL-LTS/agent-apropos
+```
+
+For Copilot CLI, Codex and OpenCode, see
+[Installing the skills plugin](./docs/managing-conventions.md#installing-the-skills-plugin).
+
+That guide covers the rest of a convention's life too, with a skill for each
 workflow.
 
 ## How it works

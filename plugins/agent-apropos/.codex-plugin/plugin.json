@@ -1,0 +1,27 @@
+{
+  "name": "agent-apropos",
+  "version": "0.4.2",
+  "description": "Skills for managing agent-apropos conventions: bootstrap them from an existing codebase, capture learnings, write rules, graduate them into tooling, and review the corpus.",
+  "author": {
+    "name": "NEXL-LTS",
+    "url": "https://github.com/NEXL-LTS"
+  },
+  "homepage": "https://github.com/NEXL-LTS/agent-apropos",
+  "repository": "https://github.com/NEXL-LTS/agent-apropos",
+  "license": "MIT",
+  "keywords": ["conventions", "documentation", "agent-apropos"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "agent-apropos",
+    "shortDescription": "Manage agent-apropos conventions",
+    "longDescription": "Skills for managing agent-apropos conventions: bootstrap them from an existing codebase, capture learnings, write rules, graduate them into tooling, and review the corpus.",
+    "developerName": "NEXL-LTS",
+    "category": "Coding",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/NEXL-LTS/agent-apropos",
+    "defaultPrompt": [
+      "Bootstrap docs/conventions/ from this repo's existing documentation",
+      "Review the least-recently-reviewed conventions"
+    ]
+  }
+}
