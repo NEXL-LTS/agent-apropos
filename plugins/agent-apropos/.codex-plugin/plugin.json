@@ -16,7 +16,7 @@
     "shortDescription": "Manage agent-apropos conventions",
     "longDescription": "Skills for managing agent-apropos conventions: bootstrap them from an existing codebase, capture learnings, write rules, graduate them into tooling, and review the corpus.",
     "developerName": "NEXL-LTS",
-    "category": "Coding",
+    "category": "Developer Tools",
     "capabilities": ["Read", "Write"],
     "websiteURL": "https://github.com/NEXL-LTS/agent-apropos",
     "defaultPrompt": [
