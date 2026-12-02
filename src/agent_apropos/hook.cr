@@ -32,6 +32,8 @@ module AgentApropos
                      "whatever file or construct you're touching into your " \
                      "context, as you read and edit files."
 
+    NOTICE_SEPARATOR = "\n\n"
+
     private enum Phase
       Pre
       Post
@@ -109,7 +111,7 @@ module AgentApropos
                                 session_id : String?, now : Time, name : String, stdout : IO,
                                 payload : Payload) : Nil
       notice = session_notice(state, session_id)
-      budget = notice ? Rendering::CHAR_CAP - notice.size - 2 : Rendering::CHAR_CAP
+      budget = notice ? Rendering::CHAR_CAP - notice.size - NOTICE_SEPARATOR.size : Rendering::CHAR_CAP
       combined = combine(notice, build_context(root, fs, matches, budget))
       return if combined.empty?
 
@@ -150,7 +152,7 @@ module AgentApropos
     private def combine(notice : String?, context : String) : String
       return context if notice.nil?
       return notice if context.empty?
-      "#{notice}\n\n#{context}"
+      "#{notice}#{NOTICE_SEPARATOR}#{context}"
     end
 
     private def matches_for(entries : Array(Index::Entry), phase : Phase, root : Path,

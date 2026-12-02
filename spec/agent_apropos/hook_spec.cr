@@ -101,6 +101,9 @@ private def invoke(event : Symbol, input : String, fs : AgentApropos::Filesystem
   {code, stdout.to_s}
 end
 
+# The longest run of "x" that still lets a rule render in full beside the
+# session notice: one run of the hook with a single "x" measures what the
+# rule's heading and scope note add around the body.
 private def notice_room : Int32
   fs = InMemoryFS.new({A_PATH => "---\npaths: [\"src/**\"]\n---\nFirst paragraph.\n\nx\n"})
   _, stdout = invoke(:pre, pre_json("src/app.cr", session_id: nil), fs)
