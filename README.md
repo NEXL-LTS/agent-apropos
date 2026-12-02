@@ -146,7 +146,7 @@ your coding agent to sort them into the three layers; its
 /plugin install agent-apropos --marketplace NEXL-LTS/agent-apropos
 ```
 
-For Copilot CLI, Codex and OpenCode, see
+For older Claude Code versions, Copilot CLI, Codex and OpenCode, see
 [Installing the skills plugin](./docs/managing-conventions.md#installing-the-skills-plugin).
 
 That guide covers the rest of a convention's life too, with a skill for each

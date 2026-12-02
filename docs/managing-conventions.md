@@ -30,6 +30,14 @@ Claude Code:
 /plugin install agent-apropos --marketplace NEXL-LTS/agent-apropos
 ```
 
+On Claude Code before 2.1.275, which lacks `--marketplace`, add the marketplace
+first:
+
+```
+/plugin marketplace add NEXL-LTS/agent-apropos
+/plugin install agent-apropos@agent-apropos
+```
+
 GitHub Copilot CLI:
 
 ```sh
@@ -49,6 +57,7 @@ directory:
 
 ```sh
 git clone --depth 1 https://github.com/NEXL-LTS/agent-apropos /tmp/agent-apropos
+mkdir -p ~/.config/opencode/skills
 cp -R /tmp/agent-apropos/plugins/agent-apropos/skills/. ~/.config/opencode/skills/
 ```
 

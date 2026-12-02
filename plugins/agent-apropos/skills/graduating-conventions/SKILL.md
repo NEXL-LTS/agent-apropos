@@ -22,7 +22,8 @@ into a custom lint rule:
   new custom rule, a CI script) *and* what it would match on. A rule that
   cannot name both stays prose.
 
-Read every file in `docs/conventions/` (including `workflows/`). Weigh first the
+Read every file in the conventions directory (`docs/conventions/` unless
+`agent-apropos.yml` sets `conventions_dir`), including `workflows/`. Weigh first the
 docs that say "always", "never", "must", or "must not": they signal a hard,
 mechanically checkable constraint. For each convention, stop at the first that
 fits:

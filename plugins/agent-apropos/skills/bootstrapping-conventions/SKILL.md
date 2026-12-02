@@ -10,9 +10,11 @@ description: Use when asked to bootstrap, migrate, or restructure a repo's exist
 Restructuring a repo's existing guidance is a one-time migration. Done well,
 nothing is lost, and nothing is kept just because it was there.
 
-Read `docs/conventions/README.md` (or the conventions directory the repo's
-agent-apropos config names) to learn the three-layer model: root file, scoped
-rules, intent skills. Use the `writing-a-convention` skill for the shape of each
+Find the conventions directory first: `docs/conventions/`, unless
+`agent-apropos.yml` sets `conventions_dir`. Every path below means that
+directory; rules written anywhere else are never indexed or delivered. Read its
+`README.md` to learn the three-layer model: root file, scoped rules, intent
+skills. Use the `writing-a-convention` skill for the shape of each
 doc you draft.
 
 Then survey the repo's existing documentation (README, wiki exports, ADRs, code
@@ -30,8 +32,8 @@ For each distinct convention you find:
   the incident behind it never happened. Leave out one-off tripwires and
   descriptions of how the code is laid out (component overviews, folder
   tours, config tables).
-- **Draft it** as a new file under `docs/conventions/` (or
-  `docs/conventions/workflows/` for Layer 3 skills) with the right YAML
+- **Draft it** as a new file in the conventions directory (or its
+  `workflows/` subdirectory for Layer 3 skills) with the right YAML
   frontmatter, stating what the rule is, why it is better code, and a
   verification criterion.
 - **Be precise about partial handovers.** When a checker covers only part of
@@ -42,7 +44,7 @@ For each distinct convention you find:
 
 Don't invent conventions that aren't actually followed here.
 
-Record every source in `docs/conventions/MIGRATION.md`, a reference-only doc
+Record every source in `MIGRATION.md` in the conventions directory, a reference-only doc
 (no frontmatter): where each piece went, and the reason for each piece you
 dropped, merged, or moved to tooling. A reason is one of: moved to tooling (name
 the checker), merged as a duplicate, dropped as stale or contradicting a sibling
