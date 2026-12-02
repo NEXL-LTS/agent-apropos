@@ -10,7 +10,8 @@ description: Use when asked to review, audit, prune, or clean up an agent-apropo
 The corpus is worth loading only while every rule in it still earns the context
 it spends. Unless told otherwise, review the 10 least-recently-reviewed Layer 2
 rules in the conventions directory (`docs/conventions/` unless
-`agent-apropos.yml` sets `conventions_dir`): docs declaring `paths:` and/or `contents:` without
+`conventions_dir` is set in `agent-apropos.yml`, or in
+`.cache/agent-apropos.yml` when the root file is absent): docs declaring `paths:` and/or `contents:` without
 `skill: true`. Order by the `_Reviewed: <date>_` line, never-reviewed first,
 ties broken by the file's last commit date.
 

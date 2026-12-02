@@ -23,7 +23,8 @@ into a custom lint rule:
   cannot name both stays prose.
 
 Read every file in the conventions directory (`docs/conventions/` unless
-`agent-apropos.yml` sets `conventions_dir`), including `workflows/`. Weigh first the
+`conventions_dir` is set in `agent-apropos.yml`, or in
+`.cache/agent-apropos.yml` when the root file is absent), including `workflows/`. Weigh first the
 docs that say "always", "never", "must", or "must not": they signal a hard,
 mechanically checkable constraint. For each convention, stop at the first that
 fits:

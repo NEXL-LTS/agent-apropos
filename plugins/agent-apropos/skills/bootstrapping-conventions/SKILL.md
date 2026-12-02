@@ -11,7 +11,8 @@ Restructuring a repo's existing guidance is a one-time migration. Done well,
 nothing is lost, and nothing is kept just because it was there.
 
 Find the conventions directory first: `docs/conventions/`, unless
-`agent-apropos.yml` sets `conventions_dir`. Every path below means that
+`conventions_dir` is set in `agent-apropos.yml`, or in
+`.cache/agent-apropos.yml` when the root file is absent. Every path below means that
 directory; rules written anywhere else are never indexed or delivered. Read its
 `README.md` to learn the three-layer model: root file, scoped rules, intent
 skills. Use the `writing-a-convention` skill for the shape of each
