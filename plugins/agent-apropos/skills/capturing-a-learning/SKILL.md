@@ -37,6 +37,11 @@ skill for the doc's shape.
 same change as the fix, never as a follow-up. Run
 `agent-apropos generate && agent-apropos lint` before committing.
 
+If an `agent-apropos` command refuses because `conventions_dir` resolves outside
+the repo, don't add `--allow-outside-repo` yourself: that refusal guards against
+a repo's config steering writes outside the project. Tell the user which
+directory the config names and re-run with the flag only once they confirm it.
+
 ## When a request breaks a convention
 
 Neither silently comply nor silently refuse: either way the convention and

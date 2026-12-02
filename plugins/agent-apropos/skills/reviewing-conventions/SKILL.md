@@ -63,3 +63,8 @@ Return one verdict per rule with its evidence: samples, counts, the named host.
 Work on a branch, stage only the files this review touched, and put every
 verdict's evidence in the commit message, since once a file is gone nothing
 else carries it. If nothing changed, report that instead of committing.
+
+If an `agent-apropos` command refuses because `conventions_dir` resolves outside
+the repo, don't add `--allow-outside-repo` yourself: that refusal guards against
+a repo's config steering writes outside the project. Tell the user which
+directory the config names and re-run with the flag only once they confirm it.

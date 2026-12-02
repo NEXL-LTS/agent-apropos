@@ -59,3 +59,8 @@ merged, or dropped with its reason.
 Finish by listing every file you created or changed so the user can review it,
 then run `agent-apropos generate && agent-apropos lint` and fix anything
 flagged.
+
+If an `agent-apropos` command refuses because `conventions_dir` resolves outside
+the repo, don't add `--allow-outside-repo` yourself: that refusal guards against
+a repo's config steering writes outside the project. Tell the user which
+directory the config names and re-run with the flag only once they confirm it.
