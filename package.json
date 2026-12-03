@@ -3,7 +3,7 @@
   "private": true,
   "description": "Node tooling for linting agent-apropos's markdown documentation and Crystal source duplication (not part of the Crystal build).",
   "scripts": {
-    "lint:docs": "remark README.md AGENTS.md docs e2e/README.md e2e/conventions --quiet --frail",
+    "lint:docs": "remark README.md AGENTS.md docs e2e/README.md e2e/conventions plugins --quiet --frail",
     "lint:dup": "jscpd"
   },
   "devDependencies": {
