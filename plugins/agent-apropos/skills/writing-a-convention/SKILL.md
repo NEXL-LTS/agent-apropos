@@ -12,6 +12,12 @@ attention. When the rules matching one edit together exceed agent-apropos's
 injection cap, each is cut to its first paragraph, so lead with the rule
 itself. One concern per file, as short as that concern allows.
 
+Write into the conventions directory: `docs/conventions/`, unless
+`conventions_dir` is set in `agent-apropos.yml`, or in
+`.cache/agent-apropos.yml` when the root file is absent. If that directory is an absolute path or a `../` path that leaves the repo,
+stop before writing anything there: tell the user which directory the config
+names and continue only once they confirm it.
+
 ```markdown
 ---
 paths: ["<glob>"]

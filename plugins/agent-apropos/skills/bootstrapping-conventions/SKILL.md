@@ -13,7 +13,10 @@ nothing is lost, and nothing is kept just because it was there.
 Find the conventions directory first: `docs/conventions/`, unless
 `conventions_dir` is set in `agent-apropos.yml`, or in
 `.cache/agent-apropos.yml` when the root file is absent. Every path below means that
-directory; rules written anywhere else are never indexed or delivered. Read its
+directory; rules written anywhere else are never indexed or delivered.
+If that directory is an absolute path or a `../` path that leaves the repo,
+stop before writing anything there: tell the user which directory the config
+names and continue only once they confirm it. Read its
 `README.md` to learn the three-layer model: root file, scoped rules, intent
 skills. Use the `writing-a-convention` skill for the shape of each
 doc you draft.

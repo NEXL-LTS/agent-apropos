@@ -28,6 +28,11 @@ codebase where this mistake had never happened?**
      the construct.
   4. Only task intent decides it: a Layer 3 skill.
 
+If the conventions directory (`conventions_dir` in `agent-apropos.yml`, or
+`.cache/agent-apropos.yml`) is an absolute path or a `../` path that leaves the repo,
+stop before writing anything there: tell the user which directory the config
+names and continue only once they confirm it.
+
 **Extend before you add.** If a doc already covers the concern, extend it.
 Never create a near-duplicate. Write the Why as the reason the practice is
 better code, not as the story of what broke. Use the `writing-a-convention`
