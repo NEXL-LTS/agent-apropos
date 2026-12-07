@@ -5,10 +5,61 @@ delivering. It shows how to pull them out of an existing codebase, capture new
 ones, write them well, move them into tooling once they are understood, and
 prune the ones that no longer pay for their context.
 
-Each workflow opens with the principles behind it, and most end with a prompt
-to hand to your coding agent. Prompts repeat what they need, so each works
-pasted on its own. The layer model and frontmatter they rely on
-are defined in [`docs/conventions/README.md`](conventions/README.md).
+Each workflow opens with the principles behind it. The procedures themselves
+ship as skills in the agent-apropos plugin, so your agent picks the right one
+up on its own. The layer model and frontmatter they rely on are defined in
+[`docs/conventions/README.md`](conventions/README.md).
+
+## Installing the skills plugin
+
+The plugin lives in [`plugins/agent-apropos/`](../plugins/agent-apropos/) and
+works alongside the binary: the binary delivers your conventions, the skills
+help your agent maintain them.
+
+| Skill | Workflow |
+| --- | --- |
+| `bootstrapping-conventions` | [Bootstrapping from an existing codebase](#bootstrapping-from-an-existing-codebase) |
+| `capturing-a-learning` | [Capturing a learning](#capturing-a-learning) and [When a request breaks a convention](#when-a-request-breaks-a-convention) |
+| `writing-a-convention` | [Writing a rule](#writing-a-rule) |
+| `graduating-conventions` | [Graduating conventions into tooling](#graduating-conventions-into-tooling) |
+| `reviewing-conventions` | [Reviewing the corpus](#reviewing-the-corpus) |
+
+Claude Code:
+
+```
+/plugin install agent-apropos --marketplace NEXL-LTS/agent-apropos
+```
+
+On Claude Code before 2.1.275, which lacks `--marketplace`, add the marketplace
+first:
+
+```
+/plugin marketplace add NEXL-LTS/agent-apropos
+/plugin install agent-apropos@agent-apropos
+```
+
+GitHub Copilot CLI:
+
+```sh
+copilot plugin marketplace add NEXL-LTS/agent-apropos
+copilot plugin install agent-apropos@agent-apropos
+```
+
+Codex CLI: add the marketplace, then install `agent-apropos` from `/plugins`
+inside `codex`:
+
+```sh
+codex plugin marketplace add NEXL-LTS/agent-apropos
+```
+
+OpenCode has no plugin marketplace for skills; copy them into its global skills
+directory:
+
+```sh
+git clone --depth 1 https://github.com/NEXL-LTS/agent-apropos /tmp/agent-apropos
+mkdir -p ~/.config/opencode/skills
+cp -R /tmp/agent-apropos/plugins/agent-apropos/skills/. ~/.config/opencode/skills/
+```
 
 ## Principles
 
@@ -45,7 +96,9 @@ nothing is lost, and nothing is kept just because it was there.
   rule, or kept as reference. Reviewers can then check the migration instead
   of trusting it.
 - **Leave a stub where each old guide was** pointing at its new home. Delete the
-  stubs only once every rule they carried is confirmed to exist as a convention.
+  stubs only once the migration record accounts for every rule they carried:
+  confirmed to exist as a convention, or recorded as moved to tooling, merged,
+  or dropped with its reason.
 - **Don't migrate description.** Component overviews, folder tours and config
   tables are not rules. They stay with the code or in history.
 - **Be precise about partial handovers.** When a checker covers only part of a
@@ -54,35 +107,9 @@ nothing is lost, and nothing is kept just because it was there.
 - **Protect the root file's budget.** Leave a practice out of Layer 1 if it is
   not universal, even when it has no trigger elsewhere.
 
-After `agent-apropos init`, hand your agent a prompt along these lines:
-
-```
-Read docs/conventions/README.md to learn agent-apropos's three-layer convention
-model (root file, scoped rules, intent skills), and the "Writing a rule" section
-of https://github.com/NEXL-LTS/agent-apropos/blob/main/docs/managing-conventions.md
-Then survey this repo's existing documentation (README, wiki exports, ADRs, code
-comments, linter config) plus any patterns you can infer from the code itself.
-
-For each distinct convention you find:
-- Classify it by asking, in order, and stop at the first yes: can a linter or
-  formatter enforce it (name the rule, write no prose)? Does it apply to every
-  task (AGENTS.md)? Is it decided by file location (Layer 2, paths:)? By a code
-  construct (Layer 2, contents:)? Only by task intent (Layer 3 skill)? If none,
-  or it is stale, drop it.
-- Only keep a practice: something worth writing even in a codebase where the
-  incident behind it never happened. Leave out one-off tripwires and
-  descriptions of how the code is laid out.
-- Draft it as a new file under docs/conventions/ (or docs/conventions/workflows/
-  for Layer 3 skills) with the right YAML frontmatter, stating what the rule is,
-  why it is better code, and a verification criterion.
-
-Don't invent conventions that aren't actually followed here. Record every
-source in docs/conventions/MIGRATION.md: where each piece went, and the reason
-for each piece you dropped, merged or moved to tooling. Replace each old guide
-with a stub pointing at its new home rather than deleting it. List every file you
-created or changed so I can review it, then run
-`agent-apropos generate && agent-apropos lint` and fix anything that's flagged.
-```
+After `agent-apropos init`, ask your agent to bootstrap the conventions; the
+[`bootstrapping-conventions`](../plugins/agent-apropos/skills/bootstrapping-conventions/SKILL.md)
+skill carries the procedure.
 
 ## Capturing a learning
 
@@ -111,28 +138,9 @@ mistake, or "we should always X".
   or a tool to build that would prevent the whole class of problem. If so, ship
   that with the fix, not as a follow-up.
 
-A Layer 3 skill so the agent does this unprompted, e.g.
-`docs/conventions/workflows/capturing-a-learning.md`:
-
-```
----
-skill: true
-description: "Use when you are corrected or learn something mid-task (review
-  feedback, a user asking for a different approach, a bug you tracked down) to
-  decide whether it should become a convention, a test, or a lint rule."
----
-
-Before applying the fix, ask: would this rule still be worth writing in a
-codebase where this mistake had never happened?
-- No: apply the fix only. If the mistake could recur, add a test or lint rule.
-- Yes: if a linter could enforce it, configure the linter and write no prose.
-  Otherwise pick the narrowest trigger that fits (a path, a code construct, a
-  task intent; the root file only if it applies to every task), extend an
-  existing doc if one covers it, or add one. Write the Why as the reason the
-  practice is better code, and aim paths/contents at the edits it bears on.
-Land the convention or tool in the same change as the fix. Run
-`agent-apropos generate && agent-apropos lint` before committing.
-```
+The
+[`capturing-a-learning`](../plugins/agent-apropos/skills/capturing-a-learning/SKILL.md)
+skill makes the agent do this unprompted.
 
 ## When a request breaks a convention
 
@@ -152,60 +160,23 @@ belongs in the root file:
 ```
 
 Treat generator output that looks wrong the same way. Say so, then take the
-generator's documented exception or change the generator.
+generator's documented exception or change the generator. The
+`capturing-a-learning` skill covers this case too.
 
 ## Writing a rule
 
 The hook injects the whole file at edit time, so every line spends the agent's
-attention. When the rules matching one edit together exceed agent-apropos's
-injection cap, each is cut to its first paragraph, so lead with the rule itself.
-One concern per file, as short as that concern allows.
+attention, and when the rules matching one edit exceed agent-apropos's
+injection cap each is cut to its first paragraph. Lead with the rule itself:
+one concern per file, as short as that concern allows, stating **what** to do,
+**why** it is better code, and a `## Verify` checklist that
+`agent-apropos review` harvests line by line.
 
-```markdown
----
-paths: ["<glob>"]
-contents: ['<regex>']
----
-
-# <Imperative title stating the rule>
-
-<One or two sentences: what to do. Pair every prohibition with its alternative.>
-
-**Why:** <the reason the practice is better code: the idiom it keeps
-consistent, the structure it preserves, what a reader can then rely on.>
-
-## Verify
-
-- <a concrete check that the rule was followed.>
-```
-
-`agent-apropos review` turns each non-empty line under `## Verify`, up to the
-next line starting with `#`, into its own checklist item. Keep one check per
-line, keep that section last, and keep anything that isn't a check out of it.
-
-- **Mention a failure only where it sharpens the Why.** A rule whose Why needs
-  the incident to make sense is a tripwire.
-- **Guide, don't describe.** State a practice another codebase could adopt. A
-  tour of classes, or a copy of constants, field lists or route tables, goes
-  stale as soon as the code moves. Name the file that holds them instead. Cite
-  a local example to illustrate, never as the rule.
-- **Show the shape in code.** For a rule about code shape, include a minimal
-  labelled anti-pattern block (`❌ Avoid`), plus a `✅ Prefer` block when the fix is
-  not just deleting the bad. Purely procedural rules can skip examples.
-- **Use placeholder names in examples** (`Record`, `details`), not real domain
-  symbols. A real name goes stale silently and implies the pattern belongs to
-  that one class. Framework symbols, file paths and verbatim commands keep their
-  real spelling.
-- **Name the counter-examples.** Before writing "don't do X", search the
-  codebase for X. If a valid use exists, state the exception ("except in Y, where
-  X is intentional because Z") instead of a blanket rule.
-- **Don't number headings or items used as identifiers.** Inserting one forces
-  renumbering everything after it and its cross-references. Keep numbers for
-  procedures whose order is the meaning.
-
-Several of these are worth wiring as Layer 2 rules on your own docs (e.g.
-`paths: ["docs/conventions/**/*.md"]`), so they arrive whenever an agent writes
-a convention.
+The template and authoring rules live in the
+[`writing-a-convention`](../plugins/agent-apropos/skills/writing-a-convention/SKILL.md)
+skill. Several of them are also worth wiring as Layer 2 rules on your own docs
+(e.g. `paths: ["docs/conventions/**/*.md"]`), so they arrive whenever an agent
+writes a convention even without the plugin.
 
 ## Graduating conventions into tooling
 
@@ -247,41 +218,10 @@ A marker is a claim, so check it rather than trust it. If the checker has
 shipped, delete the doc. If the linked issue is gone or abandoned, clear the
 marker and review the rule again from the start.
 
-Periodically point an agent at the existing rules and ask it to propose
-graduations:
-
-```
-Read every file in docs/conventions/ (including docs/conventions/workflows/).
-For each convention, decide whether it's still a genuine judgment call or
-whether it's ready to graduate out of prose. It is automatable only if a
-checker could decide it from a single file's syntax tree or text (no
-cross-file resolution, no judgment about intent), and only if you can name
-both the host tool and what it would match on.
-
-1. Does an existing linter/formatter rule already enforce it, turned on? Name
-   it. The doc is redundant: recommend deleting it.
-2. Is there an existing rule that is available but off? Say whether the tree
-   already passes it. If so, recommend turning it on and deleting the doc.
-3. Otherwise, could a new or newly enabled lint rule enforce it? Name the host
-   and sketch the detection. Recommend an issue for the checker and a
-   "Superseded by" marker on the doc, which keeps firing until the checker
-   ships.
-4. Is it really about scaffolding new files/boilerplate rather than
-   restricting existing code (e.g. "new operations must register in the
-   dispatch table")? That's a generator candidate: describe what it would emit.
-5. Can a checker take part of it? Say which part, and what judgment remains.
-6. Otherwise, it genuinely requires judgment. Leave it as prose.
-
-For any doc already marked "Superseded by", check the link: if the checker has
-shipped, recommend deletion; if the link is dead, recommend clearing it.
-
-Treat words like "always", "never", "must", and "must not" as a signal the
-rule is a hard, mechanically-checkable constraint. Weigh those docs first.
-
-Don't edit or delete anything yourself. List each convention with your
-recommendation and reasoning so I can review before we implement the lint
-rule or generator and retire the prose it replaces.
-```
+Periodically ask your agent to propose graduations; the
+[`graduating-conventions`](../plugins/agent-apropos/skills/graduating-conventions/SKILL.md)
+skill walks every rule through these outcomes and reports before changing
+anything.
 
 ## Reviewing the corpus
 
@@ -334,39 +274,10 @@ Housekeeping that keeps reviews going:
   sub-agent, have them return verdicts only and make every edit yourself,
   one at a time, since separate deletions often touch the same linking doc.
 
-```
-Review the 10 least-recently-reviewed Layer 2 rules in docs/conventions/
-(docs declaring paths: and/or contents: without skill: true). Order by the
-trailing `_Reviewed: <date>_` line, never-reviewed first, ties broken by the
-file's last commit date.
-
-Before judging, run `agent-apropos review <sha>~1..<sha> --format json` once
-for each recent commit (go back far enough that every rule has a usable sample)
-and keep the results: each lists every rule matched per changed file, matching
-added lines the way the edit-time hooks do.
-
-For each rule, run gates 0-3 in order and stop at the first that fires:
-0. Check every claim about external behaviour against the pinned dependency's
-   docs or source, and quote what you relied on. If it is false, delete it.
-1. Name a host tool and a detection that decides it from one file, or it is not
-   automatable. If a tool already enforces it, delete it. If not yet, add a
-   superseded marker and open an issue for the checker.
-2. Strip the incident away. If no practice is left, delete it.
-3. From the saved results, each (commit, file) pair listing the rule is one
-   firing; judge whether the rule would have changed or confirmed that edit.
-   Classify the rule as steering (at least one applied and one not applied) or
-   positive practice (applied in at least half). If it misses, tighten
-   paths/contents and re-sample. If it can't be aimed or nothing applied,
-   delete it.
-
-Return one verdict per rule (false-premise | automatable | tripwire |
-overmatching | keep) with the evidence: samples, counts, the named host. Then
-apply each action, repair inbound links to deleted docs, update every reviewed
-doc's `_Reviewed:` line (just above `## Verify`) to today, and run
-`agent-apropos generate && agent-apropos lint`. Work on a branch, stage only
-the files this review touched, and put every verdict's evidence in the commit
-message. If nothing changed, report that instead of committing.
-```
+The
+[`reviewing-conventions`](../plugins/agent-apropos/skills/reviewing-conventions/SKILL.md)
+skill runs these gates over the least-recently-reviewed rules and commits the
+verdicts with their evidence.
 
 ## Documenting linter exceptions
 
