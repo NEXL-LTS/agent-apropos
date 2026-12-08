@@ -88,27 +88,19 @@ agent-apropos lint                # validate the structure
 agent-apropos doctor              # check the environment and hook wiring
 ```
 
-`agent-apropos init` wires hooks for whichever CLI agents are in play. By default it
-auto-detects: if `claude` is on PATH it wires two hooks into
-`.claude/settings.json` (`agent-apropos hook pre` → PreToolUse, before the
-write; `agent-apropos hook post` → PostToolUse, after it);
-if `opencode` is on PATH it generates the OpenCode plugin bridge instead (or
-as well); if `gemini` is on PATH it wires both `agent-apropos hook pre` and
-`agent-apropos hook post` into `.gemini/settings.json`'s `AfterTool` event (Gemini's
-`BeforeTool` event has no way to inject context back into the model, so
-delivery degrades to firing right after the edit) and points `context.fileName` at
-`AGENTS.md`; if `copilot` is on PATH it wires the same two commands into
-`.github/hooks/agent-apropos.json`'s `postToolUse` event, for the identical
-reason Gemini's does (Copilot's `preToolUse` event can't inject context
-either) — no bridge script, since the binary speaks Copilot's own wire
-dialect natively; if `codex` is on PATH it wires both commands into
-`.codex/hooks.json`'s `PreToolUse`/`PostToolUse` events, matched on Codex's
-`apply_patch` tool — Codex's `PreToolUse` *can* inject context, so rules
-land before the write here, same as Claude. Pass `--tool claude` /
-`--tool opencode` / `--tool gemini` / `--tool copilot` / `--tool codex`
-(repeatable) to wire specific agents explicitly regardless of PATH. You never
-run the hooks themselves by hand — the agent calls them, and they inject the
-matching conventions as context.
+`agent-apropos init` wires hooks for each CLI agent it finds on `PATH`:
+
+| Agent | Wired into | Rules land |
+|---|---|---|
+| `claude` | `.claude/settings.json` — `PreToolUse` / `PostToolUse` | before the write |
+| `opencode` | generated OpenCode plugin bridge | before the write |
+| `gemini` | `.gemini/settings.json` — `AfterTool`; `context.fileName` → `AGENTS.md` | after the edit |
+| `copilot` | `.github/hooks/agent-apropos.json` — `postToolUse` | after the edit |
+| `codex` | `.codex/hooks.json` — `PreToolUse` / `PostToolUse` on `apply_patch` | before the write |
+
+Gemini and Copilot get rules after the edit because their pre-edit hooks can't
+inject context. Pass `--tool <agent>` (repeatable) to wire specific agents
+regardless of `PATH`. You never run the hooks by hand — the agent calls them.
 
 Run `agent-apropos help` for the full mental model (also `agent-apropos help --format json` for
 the machine-readable form, or `agent-apropos help <command>`).
