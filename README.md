@@ -90,6 +90,13 @@ Gemini and Copilot get rules after the edit because their pre-edit hooks can't
 inject context. Pass `--tool <agent>` (repeatable) to wire specific agents
 regardless of `PATH`. You never run the hooks by hand — the agent calls them.
 
+Some agents only fire repo hooks once you opt in:
+
+- **Copilot** — the folder must be trusted, and `copilot -p` runs need
+  `GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS=true`.
+- **Codex** — review and trust the hooks once; `codex exec` runs need
+  `--dangerously-bypass-hook-trust`.
+
 Run `agent-apropos help` for the full mental model (also `agent-apropos help --format json` for
 the machine-readable form, or `agent-apropos help <command>`).
 
