@@ -23,30 +23,23 @@ Works with Claude Code, Codex CLI, GitHub Copilot CLI, OpenCode, and Gemini CLI.
 
 ## How it works
 
+When the agent edits a file, agent-apropos hands it the conventions for that file:
+
+```mermaid
+sequenceDiagram
+    participant A as Coding agent
+    participant H as agent-apropos
+    participant C as Convention index
+    A->>H: about to write app/models/user.rb
+    H->>C: which conventions match this path / content?
+    C-->>H: models.md
+    H-->>A: inject models.md into context
+    A->>A: writes the file following it
+```
+
 Guidance is organized into three layers, each triggered by the cheapest mechanism
 that reliably fires it (see [`docs/conventions/README.md`](./docs/conventions/README.md)
 for the full model):
-
-```mermaid
-flowchart LR
-    Docs["docs/conventions/*.md\n(conventions + YAML frontmatter)"]
-    Docs -->|agent-apropos generate| Index["trigger index +\nskill wrappers"]
-
-    Index --> Pre["PreToolUse hook\nagent-apropos hook pre"]
-    Index --> Post["PostToolUse hook\nagent-apropos hook post"]
-    Index --> Skill["skill match"]
-    Root["AGENTS.md / CLAUDE.md"] --> L1
-
-    Pre -->|path and/or written content| L2["Layer 2 · scoped conventions"]
-    Post -->|path and/or written content| L2
-    Skill -->|task intent| L3["Layer 3 · intent skills"]
-    L1["Layer 1 · always loaded"]
-
-    L1 & L2 & L3 --> Ctx(["context injected\ninto the agent"])
-
-    Diff["git diff"] -->|agent-apropos review| Manifest["review manifest\n(conventions that apply)"]
-    Index --> Manifest
-```
 
 | Layer | For | Trigger | Delivered by |
 | --- | --- | --- | --- |
@@ -56,11 +49,7 @@ flowchart LR
 
 `agent-apropos generate` compiles the frontmatter in `docs/conventions/` into a cached
 trigger index and committed skill wrappers. At write time, the hooks look up the
-matching conventions and inject them. Reads never inject. The same hook is wired onto
-each agent's read tool only so that a convention doc the model reads for itself
-is not injected again later. That suppression needs a read that both completed
-and covered the whole doc, so read tools are wired on each agent's
-post-execution event and a partial (offset/limit) read is ignored. For review, the same frontmatter resolves which
+matching conventions and inject them. For review, the same frontmatter resolves which
 conventions apply to a diff, so review prompts carry zero copies of the conventions.
 
 ## Supported CLI agents
