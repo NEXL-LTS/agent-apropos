@@ -41,24 +41,12 @@ Windows, from PowerShell:
 irm https://raw.githubusercontent.com/NEXL-LTS/agent-apropos/main/install.ps1 | iex
 ```
 
-Either installer resolves the latest release, verifies its SHA256 checksum, and
-installs the binary — to `$HOME/.local/bin` on Linux and macOS, or
-`%LOCALAPPDATA%\agent-apropos\bin` on Windows. Both honour the same overrides:
-`AGENT_APROPOS_BIN_DIR` for the install directory, `AGENT_APROPOS_VERSION` to pin
-a tag.
+Installs the latest release (checksum-verified) to `~/.local/bin`, or
+`%LOCALAPPDATA%\agent-apropos\bin` on Windows. Override with
+`AGENT_APROPOS_BIN_DIR` and pin a release with `AGENT_APROPOS_VERSION`.
 
-Ships fully static Linux x86_64/arm64 and Windows x86_64 binaries, and
-dynamically linked macOS x86_64/arm64 binaries (`install.sh` picks the right one
-from `uname -s`/`uname -m`). The macOS binaries depend on nothing beyond system
-frameworks — no Homebrew required — since the third-party libs Crystal's stdlib
-pulls in are statically linked at build time. Windows arm64 is not shipped yet;
-build from source there.
-
-Windows notes: the hook wiring `init` writes is a bare `agent-apropos hook …`
-command, which both PowerShell and Git Bash resolve through `PATH` and
-`PATHEXT`, so nothing about it is Windows-specific. `init --claude-symlink`
-needs permission to create a symlink (Developer Mode, or an elevated shell); it
-reports the flag as unavailable and carries on where the OS refuses.
+Binaries ship for Linux and macOS (x86_64/arm64) and Windows x86_64; elsewhere,
+build from source.
 
 From source (requires [Crystal](https://crystal-lang.org) ≥ 1.20):
 
