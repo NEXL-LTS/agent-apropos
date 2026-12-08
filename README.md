@@ -22,30 +22,9 @@ macOS binary.
 
 - **Claude Code** — PreToolUse/PostToolUse hooks, `AGENTS.md`/`CLAUDE.md`, and generated `SKILL.md` wrappers.
 - **OpenCode** — `tool.execute.before`/`tool.execute.after` plugin hooks, same root file and generated skills.
-- **Gemini CLI** — scoped rules delivered via its `AfterTool` hook (its `BeforeTool` event
-  can't inject context, so a rule lands right after the edit rather than before it), `AGENTS.md` via
-  `context.fileName`, and generated `.gemini/skills/*/SKILL.md` wrappers.
-- **GitHub Copilot CLI** — scoped rules delivered via its `postToolUse` hook (its
-  `preToolUse` event can only allow/deny/modify a call, not inject context, so — like Gemini — a rule
-  lands right after the edit rather than before it), calling `agent-apropos hook pre`/`post` directly —
-  no bridge script — since the binary understands Copilot's own wire dialect (`toolArgs` as a
-  JSON-encoded string) and replies in its flat `additionalContext` shape natively. Wired via a
-  generated `.github/hooks/agent-apropos.json`; `AGENTS.md` is read automatically. Repo-level hooks
-  require a trusted folder, and non-interactive `copilot -p` runs need
-  `GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS=true` set for hooks to fire at all.
-- **Codex CLI** — PreToolUse/PostToolUse hooks (its schema supports
-  `additionalContext` on both, so rules land before the write, same as
-  Claude), `AGENTS.md` read automatically, calling `agent-apropos hook
-  pre`/`post` directly via a generated `.codex/hooks.json` — no bridge
-  script. Its own file-editing tool, `apply_patch`, can bundle several
-  files' Add/Update sections into a single call (unlike every other wired
-  agent's one-file-per-call edit tool); the binary parses that patch
-  envelope and matches/injects per file. Non-interactive `codex exec` runs
-  need `--dangerously-bypass-hook-trust` for a repo's hooks to fire at all
-  (a one-time trust review Codex otherwise requires per hook definition).
-  Intent-skill wrappers go in a generated `.codex/skills/` — a repo-local
-  root distinct from its default `~/.codex/skills`, confirmed live: Codex
-  does not pick up `.claude/skills/` on its own the way Copilot does.
+- **Gemini CLI** — `AfterTool` hook (rules land just after the edit), `AGENTS.md`, and `.gemini/skills/` wrappers.
+- **GitHub Copilot CLI** — `postToolUse` hook via `.github/hooks/agent-apropos.json` (rules land just after the edit), `AGENTS.md`.
+- **Codex CLI** — PreToolUse/PostToolUse hooks via `.codex/hooks.json`, `AGENTS.md`, and `.codex/skills/` wrappers.
 - **Cursor CLI** — coming soon.
 
 ## Install
