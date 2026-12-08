@@ -222,11 +222,12 @@ Every command takes `--help`, `--repo-root <dir>` (default: walk up to the neare
 
 ## Roadmap
 
-Windows arm64; package-manager distribution (WinGet, Scoop, an npm wrapper);
-`--redup-after N` for re-injecting a convention every N edits;
-Cursor/Copilot emitters from the same frontmatter; advisory lint-rule linkage
-(teaching messages that cite convention files); a `review` posting mode for CI (GitHub
-PR comments).
+- Windows arm64 binaries
+- Package-manager distribution (WinGet, Scoop, an npm wrapper)
+- `--redup-after N` to re-inject a convention every N edits
+- Cursor/Copilot emitters from the same frontmatter
+- Advisory lint-rule linkage (teaching messages that cite convention files)
+- A `review` posting mode for CI (GitHub PR comments)
 
 ## Development
 
