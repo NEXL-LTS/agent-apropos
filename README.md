@@ -19,6 +19,50 @@ being touched, nothing sooner and nothing later. It makes no LLM calls
 (triggering is deterministic) and ships as a static Linux / dynamically-linked
 macOS binary.
 
+Works with Claude Code, Codex CLI, GitHub Copilot CLI, OpenCode, and Gemini CLI.
+
+## How it works
+
+Guidance is organized into three layers, each triggered by the cheapest mechanism
+that reliably fires it (see [`docs/conventions/README.md`](./docs/conventions/README.md)
+for the full model):
+
+```mermaid
+flowchart LR
+    Docs["docs/conventions/*.md\n(conventions + YAML frontmatter)"]
+    Docs -->|agent-apropos generate| Index["trigger index +\nskill wrappers"]
+
+    Index --> Pre["PreToolUse hook\nagent-apropos hook pre"]
+    Index --> Post["PostToolUse hook\nagent-apropos hook post"]
+    Index --> Skill["skill match"]
+    Root["AGENTS.md / CLAUDE.md"] --> L1
+
+    Pre -->|path and/or written content| L2["Layer 2 · scoped conventions"]
+    Post -->|path and/or written content| L2
+    Skill -->|task intent| L3["Layer 3 · intent skills"]
+    L1["Layer 1 · always loaded"]
+
+    L1 & L2 & L3 --> Ctx(["context injected\ninto the agent"])
+
+    Diff["git diff"] -->|agent-apropos review| Manifest["review manifest\n(conventions that apply)"]
+    Index --> Manifest
+```
+
+| Layer | For | Trigger | Delivered by |
+| --- | --- | --- | --- |
+| 1 Root file | Universal rules | Always loaded | `AGENTS.md` |
+| 2 Scoped conventions | A directory / file type, an API / code construct, or both | A **write** to a matching **path** and/or matching written **content** (regex) | Pre/PostToolUse hooks |
+| 3 Intent skills | Task-nature guidance | Semantic skill match | Generated `SKILL.md` |
+
+`agent-apropos generate` compiles the frontmatter in `docs/conventions/` into a cached
+trigger index and committed skill wrappers. At write time, the hooks look up the
+matching conventions and inject them. Reads never inject. The same hook is wired onto
+each agent's read tool only so that a convention doc the model reads for itself
+is not injected again later. That suppression needs a read that both completed
+and covered the whole doc, so read tools are wired on each agent's
+post-execution event and a partial (offset/limit) read is ignored. For review, the same frontmatter resolves which
+conventions apply to a diff, so review prompts carry zero copies of the conventions.
+
 ## Supported CLI agents
 
 - **Claude Code**: PreToolUse/PostToolUse hooks, `AGENTS.md`/`CLAUDE.md`, and generated `SKILL.md` wrappers.
@@ -118,48 +162,6 @@ For older Claude Code versions, Copilot CLI, Codex and OpenCode, see
 
 That guide covers the rest of a convention's life too, with a skill for each
 workflow.
-
-## How it works
-
-Guidance is organized into three layers, each triggered by the cheapest mechanism
-that reliably fires it (see [`docs/conventions/README.md`](./docs/conventions/README.md)
-for the full model):
-
-```mermaid
-flowchart LR
-    Docs["docs/conventions/*.md\n(conventions + YAML frontmatter)"]
-    Docs -->|agent-apropos generate| Index["trigger index +\nskill wrappers"]
-
-    Index --> Pre["PreToolUse hook\nagent-apropos hook pre"]
-    Index --> Post["PostToolUse hook\nagent-apropos hook post"]
-    Index --> Skill["skill match"]
-    Root["AGENTS.md / CLAUDE.md"] --> L1
-
-    Pre -->|path and/or written content| L2["Layer 2 · scoped conventions"]
-    Post -->|path and/or written content| L2
-    Skill -->|task intent| L3["Layer 3 · intent skills"]
-    L1["Layer 1 · always loaded"]
-
-    L1 & L2 & L3 --> Ctx(["context injected\ninto the agent"])
-
-    Diff["git diff"] -->|agent-apropos review| Manifest["review manifest\n(conventions that apply)"]
-    Index --> Manifest
-```
-
-| Layer | For | Trigger | Delivered by |
-| --- | --- | --- | --- |
-| 1 Root file | Universal rules | Always loaded | `AGENTS.md` |
-| 2 Scoped conventions | A directory / file type, an API / code construct, or both | A **write** to a matching **path** and/or matching written **content** (regex) | Pre/PostToolUse hooks |
-| 3 Intent skills | Task-nature guidance | Semantic skill match | Generated `SKILL.md` |
-
-`agent-apropos generate` compiles the frontmatter in `docs/conventions/` into a cached
-trigger index and committed skill wrappers. At write time, the hooks look up the
-matching conventions and inject them. Reads never inject. The same hook is wired onto
-each agent's read tool only so that a convention doc the model reads for itself
-is not injected again later. That suppression needs a read that both completed
-and covered the whole doc, so read tools are wired on each agent's
-post-execution event and a partial (offset/limit) read is ignored. For review, the same frontmatter resolves which
-conventions apply to a diff, so review prompts carry zero copies of the conventions.
 
 ## Configuration
 
