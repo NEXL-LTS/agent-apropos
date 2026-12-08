@@ -4,15 +4,15 @@
 exactly the right moment.**
 
 *Apropos*: apt, pertinent, timely; said or done at exactly the right moment.
-Your coding agent shouldn't have to remember every rule in your repo. It should
+Your coding agent shouldn't have to remember every convention in your repo. It should
 be handed the ones that matter, right when they matter. Write your conventions
-once, and agent-apropos delivers the rules for exactly the file or construct the
+once, and agent-apropos delivers the conventions for exactly the file or construct the
 agent is editing, as it edits. The same conventions power generated skills and
-pick out the rules a diff must meet at review. One deterministic binary, no
+pick out the conventions a diff must meet at review. One deterministic binary, no
 guesswork.
 
 One large always-loaded instruction file gets skimmed and forgotten. agent-apropos
-keeps the guidance small and just-in-time: rules live in
+keeps the guidance small and just-in-time: conventions live in
 [`docs/conventions/`](./docs/conventions/) as markdown with YAML frontmatter,
 and agent-apropos delivers each one exactly when the file or construct it governs is
 being touched, nothing sooner and nothing later. It makes no LLM calls
@@ -23,8 +23,8 @@ macOS binary.
 
 - **Claude Code**: PreToolUse/PostToolUse hooks, `AGENTS.md`/`CLAUDE.md`, and generated `SKILL.md` wrappers.
 - **OpenCode**: `tool.execute.before`/`tool.execute.after` plugin hooks, same root file and generated skills.
-- **Gemini CLI**: `AfterTool` hook (rules land just after the edit), `AGENTS.md`, and `.gemini/skills/` wrappers.
-- **GitHub Copilot CLI**: `postToolUse` hook via `.github/hooks/agent-apropos.json` (rules land just after the edit), `AGENTS.md`.
+- **Gemini CLI**: `AfterTool` hook (conventions land just after the edit), `AGENTS.md`, and `.gemini/skills/` wrappers.
+- **GitHub Copilot CLI**: `postToolUse` hook via `.github/hooks/agent-apropos.json` (conventions land just after the edit), `AGENTS.md`.
 - **Codex CLI**: PreToolUse/PostToolUse hooks via `.codex/hooks.json`, `AGENTS.md`, and `.codex/skills/` wrappers.
 - **Cursor CLI**: coming soon.
 
@@ -71,7 +71,7 @@ RUN agent-apropos --version
 
 ```sh
 agent-apropos init                # bootstrap docs/conventions/, hook wiring, .gitignore
-$EDITOR docs/conventions/  # write rules (see docs/conventions/README.md)
+$EDITOR docs/conventions/  # write conventions (see docs/conventions/README.md)
 agent-apropos generate            # compile the index + skill wrappers
 agent-apropos lint                # validate the structure
 agent-apropos doctor              # check the environment and hook wiring
@@ -79,7 +79,7 @@ agent-apropos doctor              # check the environment and hook wiring
 
 `agent-apropos init` wires hooks for each CLI agent it finds on `PATH`:
 
-| Agent | Wired into | Rules land |
+| Agent | Wired into | Conventions land |
 |---|---|---|
 | `claude` | `.claude/settings.json`: `PreToolUse` / `PostToolUse` | before the write |
 | `opencode` | generated OpenCode plugin bridge | before the write |
@@ -87,7 +87,7 @@ agent-apropos doctor              # check the environment and hook wiring
 | `copilot` | `.github/hooks/agent-apropos.json`: `postToolUse` | after the edit |
 | `codex` | `.codex/hooks.json`: `PreToolUse` / `PostToolUse` on `apply_patch` | before the write |
 
-Gemini and Copilot get rules after the edit because their pre-edit hooks can't
+Gemini and Copilot get conventions after the edit because their pre-edit hooks can't
 inject context. Pass `--tool <agent>` (repeatable) to wire specific agents
 regardless of `PATH`. You never run the hooks by hand; the agent calls them.
 
@@ -127,7 +127,7 @@ for the full model):
 
 ```mermaid
 flowchart LR
-    Docs["docs/conventions/*.md\n(rules + YAML frontmatter)"]
+    Docs["docs/conventions/*.md\n(conventions + YAML frontmatter)"]
     Docs -->|agent-apropos generate| Index["trigger index +\nskill wrappers"]
 
     Index --> Pre["PreToolUse hook\nagent-apropos hook pre"]
@@ -135,7 +135,7 @@ flowchart LR
     Index --> Skill["skill match"]
     Root["AGENTS.md / CLAUDE.md"] --> L1
 
-    Pre -->|path and/or written content| L2["Layer 2 · scoped rules"]
+    Pre -->|path and/or written content| L2["Layer 2 · scoped conventions"]
     Post -->|path and/or written content| L2
     Skill -->|task intent| L3["Layer 3 · intent skills"]
     L1["Layer 1 · always loaded"]
@@ -149,17 +149,17 @@ flowchart LR
 | Layer | For | Trigger | Delivered by |
 | --- | --- | --- | --- |
 | 1 Root file | Universal rules | Always loaded | `AGENTS.md` |
-| 2 Scoped rules | A directory / file type, an API / code construct, or both | A **write** to a matching **path** and/or matching written **content** (regex) | Pre/PostToolUse hooks |
+| 2 Scoped conventions | A directory / file type, an API / code construct, or both | A **write** to a matching **path** and/or matching written **content** (regex) | Pre/PostToolUse hooks |
 | 3 Intent skills | Task-nature guidance | Semantic skill match | Generated `SKILL.md` |
 
 `agent-apropos generate` compiles the frontmatter in `docs/conventions/` into a cached
 trigger index and committed skill wrappers. At write time, the hooks look up the
-matching rules and inject them. Reads never inject. The same hook is wired onto
+matching conventions and inject them. Reads never inject. The same hook is wired onto
 each agent's read tool only so that a convention doc the model reads for itself
 is not injected again later. That suppression needs a read that both completed
 and covered the whole doc, so read tools are wired on each agent's
 post-execution event and a partial (offset/limit) read is ignored. For review, the same frontmatter resolves which
-conventions apply to a diff, so review prompts carry zero copies of the rules.
+conventions apply to a diff, so review prompts carry zero copies of the conventions.
 
 ## Configuration
 
@@ -172,7 +172,7 @@ conventions_dir: ../shared-conventions   # relative to repo root, or absolute
 ```
 
 Every command that reads conventions (`generate`, `hook`, `lint`, `match`,
-`review`, `doctor`) and `init`'s own scaffolding follow this. Scoped-rule hook delivery
+`review`, `doctor`) and `init`'s own scaffolding follow this. Scoped-convention hook delivery
 works identically regardless of where the docs live. Intent-skill wrappers
 inline the doc's full body instead of the usual lightweight pointer whenever
 the source resolves outside the repo, because a model can't be relied on to follow a
@@ -195,7 +195,7 @@ repo's hooks to keep working.
 | --- | --- |
 | `agent-apropos init` | Bootstrap the convention structure into a repo (idempotent; `--tool claude\|opencode\|gemini`, repeatable and auto-detected by default, plus `--force`, `--example`, `--claude-symlink`, `--dry-run`). |
 | `agent-apropos generate` | Compile frontmatter into the trigger index and skill wrappers. `--check` is the CI drift gate. |
-| `agent-apropos hook pre` / `hook post` | Hook handlers for the wired CLI agent (scoped rules, before / after the write). Fail open: never block an edit. |
+| `agent-apropos hook pre` / `hook post` | Hook handlers for the wired CLI agent (scoped conventions, before / after the write). Fail open: never block an edit. |
 | `agent-apropos match <paths>` | Resolve the conventions applying to given files (`--format paths\|json\|full`). |
 | `agent-apropos review [range]` | Resolve conventions for a git diff range as a review manifest (`--format md\|json`). |
 | `agent-apropos lint` | Validate frontmatter, skill descriptions, `paths` globs that match no tracked file, root-file budget, and generated-artifact freshness (`--strict`). Per-doc opt-out: `lint: ignore`. |
@@ -232,9 +232,9 @@ Every command takes `--help`, `--repo-root <dir>` (default: walk up to the neare
 ## Roadmap
 
 Windows arm64; package-manager distribution (WinGet, Scoop, an npm wrapper);
-`--redup-after N` for re-injecting a rule every N edits;
+`--redup-after N` for re-injecting a convention every N edits;
 Cursor/Copilot emitters from the same frontmatter; advisory lint-rule linkage
-(teaching messages that cite rule files); a `review` posting mode for CI (GitHub
+(teaching messages that cite convention files); a `review` posting mode for CI (GitHub
 PR comments).
 
 ## Development
