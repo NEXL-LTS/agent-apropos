@@ -4,11 +4,12 @@
 exactly the right moment.**
 
 *Apropos* — apt, pertinent, timely; said or done at exactly the right moment.
-That's the whole design brief: agent-apropos is a single deterministic binary that
-keeps a layered documentation structure working. It compiles convention-doc
-frontmatter into a trigger index, generates skill wrappers, serves as a hook
-handler for supported CLI agents that injects path- and construct-scoped rules
-at write time, and resolves the conventions that apply to a diff for review.
+Your coding agent shouldn't have to remember every rule in your repo — it should
+be handed the ones that matter, right when they matter. Write your conventions
+once, and agent-apropos delivers the rules for exactly the file or construct the
+agent is editing, as it edits. The same conventions power generated skills and
+pick out the rules a diff must meet at review. One deterministic binary, no
+guesswork.
 
 One large always-loaded instruction file gets skimmed and forgotten. agent-apropos
 keeps the guidance small and just-in-time: rules live in
