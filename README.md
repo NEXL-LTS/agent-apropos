@@ -1,10 +1,10 @@
 # agent-apropos
 
-**Context injection for AI CLI coding tools — deliver the right documentation at
+**Context injection for AI CLI coding tools: deliver the right documentation at
 exactly the right moment.**
 
-*Apropos* — apt, pertinent, timely; said or done at exactly the right moment.
-Your coding agent shouldn't have to remember every rule in your repo — it should
+*Apropos*: apt, pertinent, timely; said or done at exactly the right moment.
+Your coding agent shouldn't have to remember every rule in your repo. It should
 be handed the ones that matter, right when they matter. Write your conventions
 once, and agent-apropos delivers the rules for exactly the file or construct the
 agent is editing, as it edits. The same conventions power generated skills and
@@ -15,18 +15,18 @@ One large always-loaded instruction file gets skimmed and forgotten. agent-aprop
 keeps the guidance small and just-in-time: rules live in
 [`docs/conventions/`](./docs/conventions/) as markdown with YAML frontmatter,
 and agent-apropos delivers each one exactly when the file or construct it governs is
-being touched — nothing sooner, nothing later. It makes no LLM calls —
-triggering is deterministic — and ships as a static Linux / dynamically-linked
+being touched, nothing sooner and nothing later. It makes no LLM calls
+(triggering is deterministic) and ships as a static Linux / dynamically-linked
 macOS binary.
 
 ## Supported CLI agents
 
-- **Claude Code** — PreToolUse/PostToolUse hooks, `AGENTS.md`/`CLAUDE.md`, and generated `SKILL.md` wrappers.
-- **OpenCode** — `tool.execute.before`/`tool.execute.after` plugin hooks, same root file and generated skills.
-- **Gemini CLI** — `AfterTool` hook (rules land just after the edit), `AGENTS.md`, and `.gemini/skills/` wrappers.
-- **GitHub Copilot CLI** — `postToolUse` hook via `.github/hooks/agent-apropos.json` (rules land just after the edit), `AGENTS.md`.
-- **Codex CLI** — PreToolUse/PostToolUse hooks via `.codex/hooks.json`, `AGENTS.md`, and `.codex/skills/` wrappers.
-- **Cursor CLI** — coming soon.
+- **Claude Code**: PreToolUse/PostToolUse hooks, `AGENTS.md`/`CLAUDE.md`, and generated `SKILL.md` wrappers.
+- **OpenCode**: `tool.execute.before`/`tool.execute.after` plugin hooks, same root file and generated skills.
+- **Gemini CLI**: `AfterTool` hook (rules land just after the edit), `AGENTS.md`, and `.gemini/skills/` wrappers.
+- **GitHub Copilot CLI**: `postToolUse` hook via `.github/hooks/agent-apropos.json` (rules land just after the edit), `AGENTS.md`.
+- **Codex CLI**: PreToolUse/PostToolUse hooks via `.codex/hooks.json`, `AGENTS.md`, and `.codex/skills/` wrappers.
+- **Cursor CLI**: coming soon.
 
 ## Install
 
@@ -81,21 +81,21 @@ agent-apropos doctor              # check the environment and hook wiring
 
 | Agent | Wired into | Rules land |
 |---|---|---|
-| `claude` | `.claude/settings.json` — `PreToolUse` / `PostToolUse` | before the write |
+| `claude` | `.claude/settings.json`: `PreToolUse` / `PostToolUse` | before the write |
 | `opencode` | generated OpenCode plugin bridge | before the write |
-| `gemini` | `.gemini/settings.json` — `AfterTool`; `context.fileName` → `AGENTS.md` | after the edit |
-| `copilot` | `.github/hooks/agent-apropos.json` — `postToolUse` | after the edit |
-| `codex` | `.codex/hooks.json` — `PreToolUse` / `PostToolUse` on `apply_patch` | before the write |
+| `gemini` | `.gemini/settings.json`: `AfterTool`; `context.fileName` → `AGENTS.md` | after the edit |
+| `copilot` | `.github/hooks/agent-apropos.json`: `postToolUse` | after the edit |
+| `codex` | `.codex/hooks.json`: `PreToolUse` / `PostToolUse` on `apply_patch` | before the write |
 
 Gemini and Copilot get rules after the edit because their pre-edit hooks can't
 inject context. Pass `--tool <agent>` (repeatable) to wire specific agents
-regardless of `PATH`. You never run the hooks by hand — the agent calls them.
+regardless of `PATH`. You never run the hooks by hand; the agent calls them.
 
 Some agents only fire repo hooks once you opt in:
 
-- **Copilot** — the folder must be trusted, and `copilot -p` runs need
+- **Copilot**: the folder must be trusted, and `copilot -p` runs need
   `GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS=true`.
-- **Codex** — review and trust the hooks once; `codex exec` runs need
+- **Codex**: review and trust the hooks once; `codex exec` runs need
   `--dangerously-bypass-hook-trust`.
 
 Run `agent-apropos help` for the full mental model (also `agent-apropos help --format json` for
@@ -122,8 +122,8 @@ workflow.
 ## How it works
 
 Guidance is organized into three layers, each triggered by the cheapest mechanism
-that reliably fires it — see [`docs/conventions/README.md`](./docs/conventions/README.md)
-for the full model:
+that reliably fires it (see [`docs/conventions/README.md`](./docs/conventions/README.md)
+for the full model):
 
 ```mermaid
 flowchart LR
@@ -154,7 +154,7 @@ flowchart LR
 
 `agent-apropos generate` compiles the frontmatter in `docs/conventions/` into a cached
 trigger index and committed skill wrappers. At write time, the hooks look up the
-matching rules and inject them. Reads never inject — the same hook is wired onto
+matching rules and inject them. Reads never inject. The same hook is wired onto
 each agent's read tool only so that a convention doc the model reads for itself
 is not injected again later. That suppression needs a read that both completed
 and covered the whole doc, so read tools are wired on each agent's
@@ -163,7 +163,7 @@ conventions apply to a diff, so review prompts carry zero copies of the rules.
 
 ## Configuration
 
-Conventions live in `docs/conventions/` by default — nothing to configure for
+Conventions live in `docs/conventions/` by default, so there's nothing to configure for
 the common case. To keep them somewhere else (a monorepo's docs shared across
 packages, for instance), drop an `agent-apropos.yml` at the repo root:
 
@@ -175,12 +175,12 @@ Every command that reads conventions (`generate`, `hook`, `lint`, `match`,
 `review`, `doctor`) and `init`'s own scaffolding follow this. Scoped-rule hook delivery
 works identically regardless of where the docs live. Intent-skill wrappers
 inline the doc's full body instead of the usual lightweight pointer whenever
-the source resolves outside the repo — a model can't be relied on to follow a
+the source resolves outside the repo, because a model can't be relied on to follow a
 pointer to a path outside its own workspace tree, so the wrapper carries the
 content directly instead.
 
-A `conventions_dir` that resolves outside the repo root — an absolute path,
-or enough `../` to walk out of the tree — is refused unless you pass
+A `conventions_dir` that resolves outside the repo root (an absolute path,
+or enough `../` to walk out of the tree) is refused unless you pass
 `--allow-outside-repo` to that command. This isn't just an authoring
 convenience gate: `agent-apropos.yml` ships inside the repo, so without it, a
 repo you've just cloned (and not yet reviewed) could steer `init`'s scaffold
@@ -193,9 +193,9 @@ repo's hooks to keep working.
 
 | Command | Purpose |
 | --- | --- |
-| `agent-apropos init` | Bootstrap the convention structure into a repo (idempotent; `--tool claude\|opencode\|gemini` — repeatable, auto-detects by default — plus `--force`, `--example`, `--claude-symlink`, `--dry-run`). |
+| `agent-apropos init` | Bootstrap the convention structure into a repo (idempotent; `--tool claude\|opencode\|gemini`, repeatable and auto-detected by default, plus `--force`, `--example`, `--claude-symlink`, `--dry-run`). |
 | `agent-apropos generate` | Compile frontmatter into the trigger index and skill wrappers. `--check` is the CI drift gate. |
-| `agent-apropos hook pre` / `hook post` | Hook handlers for the wired CLI agent (scoped rules, before / after the write). Fail open — never block an edit. |
+| `agent-apropos hook pre` / `hook post` | Hook handlers for the wired CLI agent (scoped rules, before / after the write). Fail open: never block an edit. |
 | `agent-apropos match <paths>` | Resolve the conventions applying to given files (`--format paths\|json\|full`). |
 | `agent-apropos review [range]` | Resolve conventions for a git diff range as a review manifest (`--format md\|json`). |
 | `agent-apropos lint` | Validate frontmatter, skill descriptions, `paths` globs that match no tracked file, root-file budget, and generated-artifact freshness (`--strict`). Per-doc opt-out: `lint: ignore`. |
@@ -210,7 +210,7 @@ Every command takes `--help`, `--repo-root <dir>` (default: walk up to the neare
 - **Fast hooks.** `hook pre`/`hook post` complete in well under 50 ms warm (index
   present); the hot path never parses YAML. A benchmark spec guards the budget.
 - **Deterministic output.** `generate` is byte-stable across runs and platforms
-  (sorted walks, LF endings, no timestamps) — the prerequisite for `--check`.
+  (sorted walks, LF endings, no timestamps), the prerequisite for `--check`.
 - **Fail-open hooks, fail-closed CI.** A hook never blocks or breaks an edit; on
   any internal error it exits 0 and emits nothing. `generate --check` and `lint`
   exit non-zero on any violation.
@@ -221,9 +221,9 @@ Every command takes `--help`, `--repo-root <dir>` (default: walk up to the neare
 
 ## Non-goals (v1)
 
-- No Cursor `.mdc` / Copilot `.instructions.md` output — the frontmatter is
+- No Cursor `.mdc` / Copilot `.instructions.md` output; the frontmatter is
   designed so these are pure additional emitters later.
-- No enforcement of code style — that belongs in linters/formatters, which agent-apropos
+- No enforcement of code style; that belongs in linters/formatters, which agent-apropos
   does not replace.
 - No LLM calls; no daemon/watch mode (every invocation is a fast one-shot).
 - No hook management beyond its own entries: agent-apropos edits only the hook entries it
@@ -239,15 +239,15 @@ PR comments).
 
 ## Development
 
-This repo dogfoods the standard on itself — `docs/conventions/` holds agent-apropos's own
+This repo dogfoods the standard on itself: `docs/conventions/` holds agent-apropos's own
 scoped guidance, delivered by agent-apropos's own hooks. Use `make`:
 
-- `make deps` — install shard and npm dependencies
-- `make build` — build the debug binary; `make release` for the release build
-- `make install` — build and install to `$PREFIX/bin` (default `$HOME/.local`)
-- `make check` — lint + spec + dup + the shell suites (the fast local gate)
-- `make coverage` — specs under kcov with the 100% line-coverage gate
-- `make mutate` — the mutation gate on the lines you changed (blocking in CI)
+- `make deps`: install shard and npm dependencies
+- `make build`: build the debug binary; `make release` for the release build
+- `make install`: build and install to `$PREFIX/bin` (default `$HOME/.local`)
+- `make check`: lint + spec + dup + the shell suites (the fast local gate)
+- `make coverage`: specs under kcov with the 100% line-coverage gate
+- `make mutate`: the mutation gate on the lines you changed (blocking in CI)
 
 Development is spec-first, coverage is 100%, ameba runs zero-findings, and a
 surviving mutant on a changed line fails the build. See
