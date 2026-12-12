@@ -82,6 +82,13 @@ Installs the latest release (checksum-verified) to `~/.local/bin`, or
 Binaries ship for Linux and macOS (x86_64/arm64) and Windows x86_64; elsewhere,
 build from source.
 
+With [mise](https://mise.jdx.dev), from the GitHub releases:
+
+```sh
+mise use -g github:NEXL-LTS/agent-apropos          # latest
+mise use github:NEXL-LTS/agent-apropos@0.5.0       # pin a version in this project's mise.toml
+```
+
 From source (requires [Crystal](https://crystal-lang.org) ≥ 1.20):
 
 ```sh
