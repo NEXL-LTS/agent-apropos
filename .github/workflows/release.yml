@@ -89,7 +89,7 @@ jobs:
         # zizmor: ignore[superfluous-actions] the matrix legs attach to a
         # single release; this action handles the create-or-update race that a
         # hand-rolled `gh release` script would not.
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             ${{ matrix.name }}
@@ -290,7 +290,7 @@ jobs:
         # zizmor: ignore[superfluous-actions] the release legs attach to a
         # single release; this action handles the create-or-update race that a
         # hand-rolled `gh release` script would not.
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             agent-apropos-windows-x86_64.exe
@@ -426,7 +426,7 @@ jobs:
         # zizmor: ignore[superfluous-actions] the matrix legs attach to a
         # single release; this action handles the create-or-update race that a
         # hand-rolled `gh release` script would not.
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             ${{ matrix.name }}
